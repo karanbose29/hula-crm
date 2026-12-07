@@ -28,6 +28,7 @@ class ClassifyTest(unittest.TestCase):
             {"canonical_id": "o-vendor", "name": "Mill B", "labels": "Factory", "country": "IN"},
             {"canonical_id": "o-both", "name": "Mixed C", "labels": "Factory", "country": "IN"},
             {"canonical_id": "o-none", "name": "Quiet D", "labels": "", "country": "IN"},
+            {"canonical_id": "o-sub", "name": "Mill E", "labels": "", "country": "IN"},
         ])
         write(self.canonical / "people.csv", [
             {"canonical_id": "p1", "full_name": "Buyer Person", "org_canonical_id": "o-buyer", "bigin_custom_fields": "{}"},
@@ -35,14 +36,19 @@ class ClassifyTest(unittest.TestCase):
             {"canonical_id": "p3", "full_name": "Loose Person", "org_canonical_id": "", "bigin_custom_fields": "{}"},
             {"canonical_id": "p4", "full_name": "Tagged Person", "org_canonical_id": "",
              "bigin_custom_fields": json.dumps({"Contact Type": "Vendor"})},
+            {"canonical_id": "p5", "full_name": "Quiet Supplier", "org_canonical_id": "o-none",
+             "bigin_custom_fields": json.dumps({"Program Interest": "Supplier Onboarding"})},
         ])
         write(self.canonical / "deals.csv", [
-            {"canonical_id": "d1", "pipeline": "Sales", "org_canonical_id": "o-buyer", "person_canonical_id": "p1", "tags": ""},
-            {"canonical_id": "d2", "pipeline": "Sales", "org_canonical_id": "o-both", "person_canonical_id": "", "tags": ""},
-            {"canonical_id": "d3", "pipeline": "Unknown", "org_canonical_id": "o-none", "person_canonical_id": "", "tags": ""},
+            {"canonical_id": "d1", "pipeline": "Sales", "sub_pipeline": "", "org_canonical_id": "o-buyer", "person_canonical_id": "p1", "tags": ""},
+            {"canonical_id": "d2", "pipeline": "Sales", "sub_pipeline": "", "org_canonical_id": "o-both", "person_canonical_id": "", "tags": ""},
+            {"canonical_id": "d3", "pipeline": "Unknown", "sub_pipeline": "", "org_canonical_id": "o-none", "person_canonical_id": "", "tags": ""},
+            {"canonical_id": "d4", "pipeline": "Mills", "sub_pipeline": "Vendor", "org_canonical_id": "o-sub", "person_canonical_id": "", "tags": ""},
         ])
         self.rules = {"buyer_deal_pipelines": ["Sales"], "vendor_org_labels": ["Factory"],
-                      "vendor_person_custom": {"Contact Type": ["Vendor"]}}
+                      "vendor_deal_sub_pipelines": ["Vendor"],
+                      "vendor_person_custom": {"Contact Type": ["Vendor"],
+                                               "Program Interest": ["Supplier Onboarding"]}}
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -78,10 +84,11 @@ class ClassifyTest(unittest.TestCase):
     def test_no_record_is_lost_and_counts_add_up(self):
         out, unclassified, totals = crt.classify(self.canonical, crt.load_rules(self.write_rules()))
         summary = crt.summarize(out, totals)
-        self.assertEqual(sum(summary["after"]["organization"].values()), 4)
-        self.assertEqual(sum(summary["after"]["person"].values()), 4)
-        self.assertEqual(summary["before"]["person"], {"unclassified": 4})
-        self.assertEqual({u["canonical_id"] for u in unclassified}, {"o-both", "o-none", "p3"})
+        self.assertEqual(sum(summary["after"]["organization"].values()), 5)
+        self.assertEqual(sum(summary["after"]["person"].values()), 5)
+        self.assertEqual(sum(summary["after"]["deal"].values()), 4)
+        self.assertEqual(summary["before"]["person"], {"unclassified": 5})
+        self.assertEqual({u["canonical_id"] for u in unclassified}, {"o-both", "o-none", "p3", "d3"})
 
     def test_empty_rules_classify_nothing(self):
         self.rules = {}
@@ -93,10 +100,24 @@ class ClassifyTest(unittest.TestCase):
         by_id, unclassified, _ = self.classify()
         self.assertEqual(by_id["o-none"]["record_type"], "buyer")
         self.assertEqual(by_id["o-none"]["reason"], "default rule")
+        self.assertEqual(by_id["d3"]["record_type"], "buyer")
         self.assertEqual(by_id["p3"]["record_type"], "buyer")
         self.assertEqual(by_id["o-vendor"]["record_type"], "vendor")
         self.assertEqual(by_id["o-both"]["record_type"], "unclassified")
         self.assertEqual({u["canonical_id"] for u in unclassified}, {"o-both"})
+
+    def test_vendor_sub_pipeline_marks_the_deal_and_its_organization(self):
+        by_id, _, _ = self.classify()
+        self.assertEqual(by_id["d4"]["record_type"], "vendor")
+        self.assertEqual(by_id["o-sub"]["record_type"], "vendor")
+        self.assertEqual(by_id["d1"]["record_type"], "buyer")
+
+    def test_supplier_contact_stays_vendor_when_its_company_only_has_the_default(self):
+        self.rules["default"] = "buyer"
+        by_id, _, _ = self.classify()
+        self.assertEqual(by_id["o-none"]["record_type"], "buyer")
+        self.assertEqual(by_id["p5"]["record_type"], "vendor")
+        self.assertEqual(by_id["p5"]["reason"], "rule")
 
     def test_default_rule_must_be_a_record_type(self):
         self.rules = {"default": "unclassified"}

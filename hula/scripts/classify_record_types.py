@@ -1,4 +1,4 @@
-"""Classify canonical organizations and persons as buyer, vendor, other or unclassified.
+"""Classify canonical organizations, persons and deals as buyer, vendor, other or unclassified.
 
 Read-only on its inputs. Two modes:
 
@@ -23,6 +23,8 @@ TYPES = ("buyer", "vendor", "other", "unclassified")
 RULE_KEYS = {
     "buyer_deal_pipelines": list,
     "vendor_deal_pipelines": list,
+    "buyer_deal_sub_pipelines": list,
+    "vendor_deal_sub_pipelines": list,
     "buyer_org_labels": list,
     "vendor_org_labels": list,
     "other_org_labels": list,
@@ -106,22 +108,31 @@ def decide(signals, default=""):
     return sides.pop(), "rule"
 
 
+def deal_sides(deal, rules):
+    sides = set()
+    for side in ("buyer", "vendor"):
+        if deal.get("pipeline", "") in rules[f"{side}_deal_pipelines"]:
+            sides.add(side)
+        if deal.get("sub_pipeline", "") in rules[f"{side}_deal_sub_pipelines"]:
+            sides.add(side)
+    return sides
+
+
 def classify(canonical, rules):
     deals = read_csv(canonical / "deals.csv")
     orgs = read_csv(canonical / "organizations.csv")
     people = read_csv(canonical / "people.csv")
     org_signals = collections.defaultdict(set)
     person_signals = collections.defaultdict(set)
+    deal_signals = {}
     for d in deals:
-        pipeline = d.get("pipeline", "")
-        side = ("buyer" if pipeline in rules["buyer_deal_pipelines"]
-                else "vendor" if pipeline in rules["vendor_deal_pipelines"] else None)
-        if side is None:
-            continue
-        if d.get("org_canonical_id"):
-            org_signals[d["org_canonical_id"]].add(side)
-        if d.get("person_canonical_id"):
-            person_signals[d["person_canonical_id"]].add(side)
+        sides = deal_sides(d, rules)
+        deal_signals[d["canonical_id"]] = sides
+        for side in sides:
+            if d.get("org_canonical_id"):
+                org_signals[d["org_canonical_id"]].add(side)
+            if d.get("person_canonical_id"):
+                person_signals[d["person_canonical_id"]].add(side)
     for o in orgs:
         for label in split_labels(o.get("labels")):
             for side in ("buyer", "vendor", "other"):
@@ -138,7 +149,8 @@ def classify(canonical, rules):
     org_type = {}
     for o in orgs:
         kind, reason = decide(org_signals.get(o["canonical_id"], set()), rules["default"])
-        org_type[o["canonical_id"]] = kind
+        if reason == "rule":
+            org_type[o["canonical_id"]] = kind
         out.append({"entity": "organization", "canonical_id": o["canonical_id"], "record_type": kind, "reason": reason})
     for p in people:
         own = set(person_signals.get(p["canonical_id"], set()))
@@ -149,12 +161,16 @@ def classify(canonical, rules):
         if reason == "rule" and not person_signals.get(p["canonical_id"]):
             reason = "inherited from organization"
         out.append({"entity": "person", "canonical_id": p["canonical_id"], "record_type": kind, "reason": reason})
+    for d in deals:
+        kind, reason = decide(deal_signals[d["canonical_id"]], rules["default"])
+        out.append({"entity": "deal", "canonical_id": d["canonical_id"], "record_type": kind, "reason": reason})
     names = {o["canonical_id"]: o.get("name", "") for o in orgs}
     names.update({p["canonical_id"]: p.get("full_name", "") for p in people})
+    names.update({d["canonical_id"]: d.get("title", "") for d in deals})
     for row in out:
         if row["record_type"] == "unclassified":
             unclassified.append({**row, "name": names.get(row["canonical_id"], "")})
-    return out, unclassified, {"organization": len(orgs), "person": len(people)}
+    return out, unclassified, {"organization": len(orgs), "person": len(people), "deal": len(deals)}
 
 
 def summarize(out, totals):
