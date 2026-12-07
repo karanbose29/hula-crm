@@ -75,6 +75,8 @@ def build_fixture(root):
          "Phone - Mobile": "98765 43210", "Notes": "Met at trade fair", "Person created": "2024-01-02"},
         {"ID": "11", "Name": "Ben Ng", "Organization ID": "2", "Email - Work": "ben@beta.example.test"},
         {"ID": "12", "Name": "Lost Person", "Email - Work": "lost@nowhere.example.test"},
+        {"ID": "13", "Name": "Chitra Menon", "Organization ID": "1"},
+        {"ID": "14", "Name": "Sales", "Organization ID": "1"},
     ])
     write_xlsx(pd / "deals-June2026.xlsx", PD_DEAL_H, [
         {"ID": "100", "Title": "Alpha AW25", "Status": "open", "Value": "1000", "Currency of Value": "EUR",
@@ -82,6 +84,7 @@ def build_fixture(root):
         {"ID": "101", "Title": "Beta SS26", "Status": "won", "Value": "500", "Currency of Value": "USD",
          "Organization ID": "2", "Contact person ID": "11"},
         {"ID": "102", "Title": "Old Lost Deal", "Status": "lost", "Contact person ID": "12"},
+        {"ID": "103", "Title": "Beta Reorder", "Status": "lost", "Contact person ID": "11"},
     ])
     write_zip_csv(bg / "Companies_1.zip", BG_CO_H, [
         {"Company Id": "zcrm_900", "Company Name": "Alpha Textiles", "Website": "alpha.example.test",
@@ -99,6 +102,10 @@ def build_fixture(root):
          "Company Name.id": "zcrm_901", "Created Time": "2025-06-01 10:00:00"},
         {"Contact Id": "zcrm_503", "Contact Name": "New Buyer", "Email": "buyer@delta.example.test",
          "Company Name.id": "zcrm_902", "Created Time": "2025-09-05 10:00:00"},
+        {"Contact Id": "zcrm_504", "First Name": "Chitra", "Last Name": "Menon", "Contact Name": "Chitra Menon",
+         "Company Name.id": "zcrm_900", "Created Time": "2025-06-01 10:00:00"},
+        {"Contact Id": "zcrm_505", "Contact Name": "Sales", "Company Name.id": "zcrm_900",
+         "Created Time": "2025-06-01 10:00:00"},
     ] + [{"Contact Id": f"zcrm_60{i}", "Contact Name": f"Desk {i}", "Email": "info@shared.example.test",
           "Created Time": "2025-06-01 10:00:00"} for i in range(5)])
     for name, rows in (("Pipelines_2026_a.zip", [
@@ -111,6 +118,8 @@ def build_fixture(root):
         {"Deal Id": "zcrm_700", "Deal Name": "Alpha AW25", "Stage": "Costing-1", "Pipeline": "Sales Pipeline"},
         {"Deal Id": "zcrm_702", "Deal Name": "Beta SS26", "Stage": "Lead In", "Amount": "50",
          "Contact Name.id": "zcrm_503", "Pipeline": "Outbound", "Created Time": "2025-09-06 10:00:00"},
+        {"Deal Id": "zcrm_703", "Deal Name": "Beta Reorder", "Stage": "Follow Up-1", "Amount": "10",
+         "Contact Name.id": "zcrm_502", "Pipeline": "Sales Pipeline", "Created Time": "2025-06-01 10:00:00"},
     ])):
         write_zip_csv(bg / name, BG_DEAL_H, rows)
     write_zip_csv(bg / "Tasks_1.zip", BG_TASK_H, [
@@ -185,13 +194,29 @@ class ReconcileTests(unittest.TestCase):
     def test_every_source_record_maps_to_exactly_one_canonical_record(self):
         keys = [(m["entity"], m["source_system"], m["source_record_id"]) for m in self.maps]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 6 + 12 + 6)
+        self.assertEqual(len(keys), 6 + 16 + 8)
 
     def test_person_merges_on_email_and_on_phone_plus_name_across_sources(self):
         rows = self.find(self.people, "pipedrive:person:10")
         self.assertEqual(len(rows), 1)
         self.assertEqual(set(json.loads(rows[0]["source_ids"])),
                          {"pipedrive:person:10", "zoho_bigin:person:500", "zoho_bigin:person:501"})
+
+    def test_person_without_email_merges_on_full_name_within_the_same_company(self):
+        rows = self.find(self.people, "pipedrive:person:13")
+        self.assertEqual(set(json.loads(rows[0]["source_ids"])), {"pipedrive:person:13", "zoho_bigin:person:504"})
+
+    def test_single_word_name_in_the_same_company_is_not_enough_to_merge(self):
+        self.assertEqual(len(self.find(self.people, "pipedrive:person:14")[0]["source_ids"].split(",")), 1)
+
+    def test_bigin_open_stage_wins_over_pipedrive_lost_status(self):
+        row = self.find(self.deals, "zoho_bigin:deal:703")[0]
+        self.assertIn("pipedrive:deal:103", row["source_ids"])
+        self.assertEqual((row["stage"], row["status"], row["pd_status"]), ("Follow Up-1", "open", "lost"))
+
+    def test_match_key_coverage_is_reported_as_counts(self):
+        self.assertIn("## Match-key coverage", self.report)
+        self.assertIn("| people:pipedrive:has_email | 3 |", self.report)
 
     def test_shared_generic_email_does_not_chain_unrelated_people(self):
         desks = [r for r in self.people if any(k.startswith("zoho_bigin:person:60") for k in json.loads(r["source_ids"]))]

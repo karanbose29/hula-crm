@@ -190,7 +190,34 @@ def build_people(src, org_of, stats):
     link_by_key(uf, recs, lambda r: [f"{p['e164']}|{r['nkey']}" for p in r["phones"]
                                      if p["e164"] and r["nkey"]], "person_phone_and_name",
                 lambda r: r["org_cluster"], stats)
+    link_name_within_org(uf, recs, stats)
+    for r in recs:
+        d = stats["diagnostics"]
+        d[f"people:{r['sys']}:records"] += 1
+        d[f"people:{r['sys']}:has_email"] += bool(r["emails"])
+        d[f"people:{r['sys']}:has_phone_e164"] += any(p["e164"] for p in r["phones"])
+        d[f"people:{r['sys']}:has_org_link"] += bool(r["org_cluster"])
+        d[f"people:{r['sys']}:has_multiword_name"] += len(r["nkey"].split()) >= 2
+        if r["sys"] == "zoho_bigin":
+            d["people:zoho_bigin:has_customer_id"] += bool(r.get("legacy"))
+            d["people:zoho_bigin:customer_id_equals_a_pipedrive_person_id"] += r.get("legacy", "") in pd_by_id
     return recs, uf
+
+
+def link_name_within_org(uf, recs, stats):
+    """Cross-source only: same full name (two or more words) at the same canonical company,
+    and exactly one record on each side, so namesakes are never guessed between."""
+    buckets = collections.defaultdict(lambda: {"pipedrive": [], "zoho_bigin": []})
+    for r in recs:
+        if r["org_cluster"] and len(r["nkey"].split()) >= 2:
+            buckets[(r["nkey"], r["org_cluster"])][r["sys"]].append(r)
+    for side in buckets.values():
+        pd, bg = side["pipedrive"], side["zoho_bigin"]
+        if len(pd) == 1 and len(bg) == 1:
+            if uf.union(pd[0]["key"], bg[0]["key"], "person_full_name_within_company"):
+                stats["merges_by_rule"]["person_full_name_within_company"] += 1
+        elif pd and bg:
+            stats["conflicts"]["person_name_within_company_ambiguous_not_merged"] += 1
 
 
 def merged_bigin_deals(src, stats):
@@ -213,13 +240,13 @@ def merged_bigin_deals(src, stats):
     return by_id
 
 
-def deal_status(stage, pd_status=""):
+def deal_status(stage):
     s = clean(stage).lower()
     if s in WON or "won" in s.split():
         return "won"
     if s in LOST or "lost" in s.split():
         return "lost"
-    return clean(pd_status).lower() or "open"
+    return "open"
 
 
 def build_deals(src, org_of, person_of, stats, args):
@@ -409,7 +436,7 @@ def canonical_deals(clusters, rates, args, stats):
         truth = b if b is not None else d
         pd_status = g(d, "Status") if d else ""
         stage = g(truth, "Stage")
-        status = deal_status(stage, pd_status) if b is not None else (pd_status.lower() or "open")
+        status = deal_status(stage) if b is not None else (pd_status.lower() or "open")
         stats["deal_status"][status] += 1
         if len(c["bigin"]) > 1:
             stats["conflicts"]["multiple_bigin_deals_in_cluster"] += 1
@@ -491,6 +518,9 @@ def build_activities(src, pmap, dmap, omap, stats):
             deal = dmap.get("zoho_bigin:deal:" + rel, "")
             org = omap.get("zoho_bigin:org:" + rel, "")
             person = pmap.get("zoho_bigin:person:" + norm_id(row.get("Contact Name.id")), "") or pmap.get("zoho_bigin:person:" + rel, "")
+            stats["diagnostics"]["tasks:has_related_to_id"] += bool(rel)
+            stats["diagnostics"]["tasks:has_contact_id"] += bool(norm_id(row.get("Contact Name.id")))
+            stats["diagnostics"]["tasks:resolved_to_deal_person_or_org"] += bool(deal or org or person)
             rec = {"canonical_id": canon_id("activity", ["zoho_bigin:task:" + tid]), "type": g(row, "Type of Activity") or "task",
                    "subject": g(row, "Subject"), "description": g(row, "Description"), "due_date": iso_date(g(row, "Due Date")),
                    "status": g(row, "Status"), "done": g(row, "Status").lower() in ("completed", "done"),
@@ -619,7 +649,8 @@ def report(path, stats, before, counts, clusters_by_entity, args):
     sections = [("Merges by rule", "merges_by_rule"), ("Shared keys not used for merging (would chain unrelated records)", "shared_keys_skipped"),
                 ("Conflicts (left unmerged, review)", "conflicts"), ("Orphans (kept, parent not found)", "orphans"),
                 ("Recovered from Pipedrive", "recovered"), ("Gaps", "gaps"), ("Phone normalization", "phone_status"),
-                ("Currency conversion", "fx_status"), ("Deal status", "deal_status")]
+                ("Currency conversion", "fx_status"), ("Deal status", "deal_status"),
+                ("Match-key coverage", "diagnostics")]
     for title, key in sections:
         L += [f"## {title}", "", "| Item | Count |", "|---|---|"]
         L += [f"| {k} | {v} |" for k, v in sorted(stats[key].items())] or ["| (none) | 0 |"]
