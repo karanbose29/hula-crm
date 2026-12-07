@@ -43,15 +43,32 @@ def _date_style_ids(z):
     xfs = root.find("m:cellXfs", NS)
     for i, xf in enumerate(xfs.findall("m:xf", NS) if xfs is not None else []):
         fid = int(xf.get("numFmtId", "0"))
-        code = custom.get(fid, "").lower()
-        if fid in builtin_dates or (re.search(r"[dy]", code) and "general" not in code):
+        if fid in builtin_dates or is_date_format(custom.get(fid, "")):
             out.add(i)
     return out
 
 
-def _excel_serial_to_iso(v):
-    base = dt.datetime(1899, 12, 30)
-    d = base + dt.timedelta(days=float(v))
+def is_date_format(code):
+    """True when an Excel number format renders a date. Quoted text, escaped characters and
+    bracketed sections ([Red], [$USD], [$-409]) are ignored, so currency formats do not count."""
+    s = re.sub(r'"[^"]*"', "", code or "")
+    s = re.sub(r"\\.", "", s)
+    s = re.sub(r"\[[^\]]*\]", "", s).lower()
+    return "general" not in s and bool(re.search(r"[dy]", s))
+
+
+EXCEL_MAX_SERIAL = 2958465
+
+
+def excel_serial_to_iso(v):
+    """Convert an Excel date serial to ISO. Anything that cannot be a date is returned as written."""
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return v
+    if not 0 < n <= EXCEL_MAX_SERIAL:
+        return v
+    d = dt.datetime(1899, 12, 30) + dt.timedelta(days=n)
     return d.date().isoformat() if d.time() == dt.time(0) else d.isoformat(timespec="seconds")
 
 
@@ -78,7 +95,7 @@ def read_xlsx(path):
             elif v is None:
                 val = ""
             elif t in (None, "n") and int(c.get("s", "0")) in date_styles:
-                val = _excel_serial_to_iso(v.text)
+                val = excel_serial_to_iso(v.text)
             else:
                 val = v.text
             cells[idx] = val

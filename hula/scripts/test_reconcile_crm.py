@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reconcile_crm  # noqa: E402
 from crm_normalize import company_key, person_name_key, to_e164  # noqa: E402
+from crm_sources import excel_serial_to_iso, is_date_format  # noqa: E402
 
 
 def write_xlsx(path, headers, rows):
@@ -138,6 +139,22 @@ class NormalizeTests(unittest.TestCase):
 
     def test_repeated_name_tokens_collapse_only_in_the_key(self):
         self.assertEqual(person_name_key("Akshay Akshay Patel"), "akshay patel")
+
+
+class XlsxDateTests(unittest.TestCase):
+    def test_currency_and_colour_formats_are_not_dates(self):
+        for code in ('"$"#,##0.00', '#,##0.00 [$USD]', '[Red]#,##0', '#,##0_);[Red](#,##0)', "0.00 \\d\\a\\y\\s"):
+            self.assertFalse(is_date_format(code), code)
+
+    def test_real_date_formats_are_dates(self):
+        for code in ("dd/mm/yyyy", "yyyy-mm-dd hh:mm:ss", "d-mmm-yy", "[$-409]mmmm d, yyyy"):
+            self.assertTrue(is_date_format(code), code)
+
+    def test_number_too_large_for_a_date_is_kept_as_written(self):
+        self.assertEqual(excel_serial_to_iso("12166437034"), "12166437034")
+
+    def test_plausible_serial_becomes_iso_date(self):
+        self.assertEqual(excel_serial_to_iso("45658"), "2025-01-01")
 
 
 class ReconcileTests(unittest.TestCase):
