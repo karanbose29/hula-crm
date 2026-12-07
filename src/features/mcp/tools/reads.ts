@@ -1,8 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
-import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { activityListFilter, activitySortInput } from "@/features/activities/schemas";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { orgFilterSchema, personFilterSchema } from "@/features/contacts/contactFilter";
 import { orgSortInput, personSortInput } from "@/features/contacts/schemas";
 import { getWorkspace } from "@/features/deal-workspace/summaryRepo";

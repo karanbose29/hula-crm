@@ -2,7 +2,10 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runAsDbActor } from "@/db/actorPool";
 import { recordAccessLog } from "@/db/schema";
-import { seedVendorWorld, type VendorWorld } from "@/features/vendor-onboarding/fixtures.test-helpers";
+import {
+  seedVendorWorld,
+  type VendorWorld,
+} from "@/features/vendor-onboarding/fixtures.test-helpers";
 import { makeTestDb, type TestDb } from "@/test/db";
 import { makeRlsProbe, type RlsProbe } from "@/test/rlsProbe";
 import { logVendorRecordView } from "./recordAccessLog";

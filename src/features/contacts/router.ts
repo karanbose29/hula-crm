@@ -26,7 +26,7 @@ export const contactsRouter = router({
     .input(z.object({ id: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const signal = AbortSignal.timeout(10_000);
-      const person = unwrap(await getPerson(ctx.db, toContactActor(ctx.actor), input.id, signal));
+      const person = await unwrap(getPerson(ctx.db, toContactActor(ctx.actor), input.id, signal));
       await logVendorRecordView(ctx.db, "person", input.id, signal);
       return person;
     }),
@@ -80,7 +80,7 @@ export const contactsRouter = router({
     .input(z.object({ id: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const signal = AbortSignal.timeout(10_000);
-      const org = unwrap(await getOrg(ctx.db, toContactActor(ctx.actor), input.id, signal));
+      const org = await unwrap(getOrg(ctx.db, toContactActor(ctx.actor), input.id, signal));
       await logVendorRecordView(ctx.db, "organization", input.id, signal);
       return org;
     }),

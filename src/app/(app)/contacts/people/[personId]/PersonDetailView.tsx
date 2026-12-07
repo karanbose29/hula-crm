@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type React from "react";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { toContactActor } from "@/features/contacts/actorAdapters";
 import { getContactFollowers } from "@/features/contacts/followers";
 import { getOrg } from "@/features/contacts/orgsRepo";
@@ -12,7 +13,6 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { can } from "@/features/permissions/can";
 import type { VisiblePersonOrOrg } from "@/features/permissions/types";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
-import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { bindDbActor } from "@/server/bindDbActor";
 import { PersonDetailClient } from "./PersonDetailClient";
 

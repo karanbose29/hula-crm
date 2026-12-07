@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import type React from "react";
 import { db } from "@/db/client";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { listOrgOptions } from "@/features/contacts/orgOptionsRepo";
 import { listPersonMatchCandidates } from "@/features/contacts/personOptionsRepo";
 import { listHiddenBuiltins } from "@/features/custom-fields/hiddenBuiltinsRepo";
@@ -15,7 +16,6 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { can } from "@/features/permissions/can";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
-import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { bindDbActor } from "@/server/bindDbActor";
 import { DealWorkspaceClient } from "./DealWorkspaceClient";
 
