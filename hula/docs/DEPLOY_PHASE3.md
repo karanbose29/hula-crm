@@ -18,12 +18,12 @@ Each step says where it runs. Send back only the output the step names.
 
 After this PR merges, the "image" workflow builds the first image. Then on GitHub: your profile → Packages → `hula-crm` → Package settings → Change visibility → Public. The image holds only code from this public repo, no settings or data. Expected: the package page shows "Public".
 
-### 2. DNS (your DNS provider)
+### 2. DNS (GoDaddy, where hulaglobal.com's DNS lives)
 
-Add two `A` records pointing at the VPS's public IP (the one `vendors.hulaglobal.com` already uses): `crm` and `s3.crm`. Check from the Mac Terminal:
+Add two `A` records pointing at the VPS's public IP (the one `vendors.hulaglobal.com` already uses), TTL 1 hour: `crm` and `s3.crm`. Check from the Mac Terminal:
 
 ```bash
-dig +short crm.hulaglobal.com s3.crm.hulaglobal.com vendors.hulaglobal.com
+dig +short crm.hulaglobal.com s3.crm.hulaglobal.com vendors.hulaglobal.com @8.8.8.8
 ```
 
 Expected: the same IP three times.
@@ -77,7 +77,7 @@ Expected: both rows show `f` and `f`.
 
 ### 7. Proxy switchover (Hostinger server terminal, about a minute of portal downtime)
 
-Needs the vendor-portal change merged first (its own Caddy removed, its app on the `edge` network as `vendor-portal-app`). Then:
+Needs karanbose29/vendor-portal#15 merged first (its own Caddy off on the server, its app on the `edge` network as `vendor-portal-app`). Then:
 
 ```bash
 cd /opt/vendor-portal/app && git fetch --quiet origin && deploy/vps/release.sh
