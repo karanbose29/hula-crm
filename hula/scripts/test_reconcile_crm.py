@@ -214,6 +214,19 @@ class ReconcileTests(unittest.TestCase):
         self.assertIn("pipedrive:deal:103", row["source_ids"])
         self.assertEqual((row["stage"], row["status"], row["pd_status"]), ("Follow Up-1", "open", "lost"))
 
+    def test_deals_without_a_usable_usd_amount_are_flagged_for_manual_entry(self):
+        lost = self.find(self.deals, "pipedrive:deal:102")[0]
+        self.assertEqual(lost["amount_review"], "missing_amount")
+        alpha = self.find(self.deals, "pipedrive:deal:100")[0]
+        self.assertEqual(alpha["amount_review"], "")
+        self.assertIn("| deals_needing_manual_amount | ", self.report)
+
+    def test_status_disagreement_between_pipedrive_and_bigin_is_counted(self):
+        self.assertIn("| deals:pipedrive_closed_but_bigin_open | 1 |", self.report)
+
+    def test_unique_name_only_candidates_are_counted_but_not_merged(self):
+        self.assertIn("| people:unique_name_only_candidates_not_merged | ", self.report)
+
     def test_match_key_coverage_is_reported_as_counts(self):
         self.assertIn("## Match-key coverage", self.report)
         self.assertIn("| people:pipedrive:has_email | 3 |", self.report)

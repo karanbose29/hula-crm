@@ -191,6 +191,7 @@ def build_people(src, org_of, stats):
                                      if p["e164"] and r["nkey"]], "person_phone_and_name",
                 lambda r: r["org_cluster"], stats)
     link_name_within_org(uf, recs, stats)
+    count_unique_name_only_candidates(uf, recs, stats)
     for r in recs:
         d = stats["diagnostics"]
         d[f"people:{r['sys']}:records"] += 1
@@ -202,6 +203,19 @@ def build_people(src, org_of, stats):
             d["people:zoho_bigin:has_customer_id"] += bool(r.get("legacy"))
             d["people:zoho_bigin:customer_id_equals_a_pipedrive_person_id"] += r.get("legacy", "") in pd_by_id
     return recs, uf
+
+
+def count_unique_name_only_candidates(uf, recs, stats):
+    systems = collections.defaultdict(set)
+    for r in recs:
+        systems[uf.find(r["key"])].add(r["sys"])
+    buckets = collections.defaultdict(lambda: {"pipedrive": set(), "zoho_bigin": set()})
+    for r in recs:
+        root = uf.find(r["key"])
+        if len(systems[root]) == 1 and len(r["nkey"].split()) >= 2:
+            buckets[r["nkey"]][r["sys"]].add(root)
+    stats["diagnostics"]["people:unique_name_only_candidates_not_merged"] += sum(
+        1 for b in buckets.values() if len(b["pipedrive"]) == 1 and len(b["zoho_bigin"]) == 1)
 
 
 def link_name_within_org(uf, recs, stats):
@@ -411,21 +425,25 @@ def money(c, rates, args, stats):
         amount, currency, origin = parse_amount(g(d, "Value")), g(d, "Currency of Value") or "USD", "pipedrive"
     if amount is None:
         stats["fx_status"]["no_amount"] += 1
+        stats["review"]["deals_needing_manual_amount"] += 1
         return {"amount_usd": "", "amount_source": "", "currency_source": "", "amount_origin": "",
-                "legacy_currency_value": "", "fx_status": "no_amount"}
+                "legacy_currency_value": "", "fx_status": "no_amount", "amount_review": "missing_amount"}
     if currency.upper() == "USD":
         stats["fx_status"]["usd"] += 1
         return {"amount_usd": f"{amount:.2f}", "amount_source": amount, "currency_source": "USD",
-                "amount_origin": origin, "legacy_currency_value": "", "fx_status": "usd"}
+                "amount_origin": origin, "legacy_currency_value": "", "fx_status": "usd", "amount_review": ""}
     when = iso_date(g(d, "Won time", "Deal created") if d else "") or iso_date(g(b, "Created Time") if b else "")
     rate, rate_date = fx_lookup(rates, currency, when)
     legacy = {"amount": amount, "currency": currency.upper(), "fx_rate_to_usd": rate,
               "fx_rate_date": rate_date, "fx_source": args.fx_source if rate else None, "origin": origin}
     status = "converted" if rate else "fx_pending"
     stats["fx_status"][status] += 1
+    if not rate:
+        stats["review"]["deals_needing_manual_amount"] += 1
     return {"amount_usd": f"{amount * rate:.2f}" if rate else "", "amount_source": amount,
             "currency_source": currency.upper(), "amount_origin": origin,
-            "legacy_currency_value": jl(legacy), "fx_status": status}
+            "legacy_currency_value": jl(legacy), "fx_status": status,
+            "amount_review": "" if rate else "currency_not_converted"}
 
 
 def canonical_deals(clusters, rates, args, stats):
@@ -438,6 +456,10 @@ def canonical_deals(clusters, rates, args, stats):
         stage = g(truth, "Stage")
         status = deal_status(stage) if b is not None else (pd_status.lower() or "open")
         stats["deal_status"][status] += 1
+        if b is not None and d is not None and pd_status.lower() in ("won", "lost") and status == "open":
+            edited = iso_date(g(b, "Modified Time")) > iso_date(g(b, "Created Time"))
+            stats["diagnostics"]["deals:pipedrive_closed_but_bigin_open"] += 1
+            stats["diagnostics"]["deals:pipedrive_closed_but_bigin_open:" + ("edited_in_bigin_after_creation" if edited else "never_edited_in_bigin")] += 1
         if len(c["bigin"]) > 1:
             stats["conflicts"]["multiple_bigin_deals_in_cluster"] += 1
         rows.append({
@@ -650,7 +672,7 @@ def report(path, stats, before, counts, clusters_by_entity, args):
                 ("Conflicts (left unmerged, review)", "conflicts"), ("Orphans (kept, parent not found)", "orphans"),
                 ("Recovered from Pipedrive", "recovered"), ("Gaps", "gaps"), ("Phone normalization", "phone_status"),
                 ("Currency conversion", "fx_status"), ("Deal status", "deal_status"),
-                ("Match-key coverage", "diagnostics")]
+                ("Needs manual review after go-live", "review"), ("Match-key coverage", "diagnostics")]
     for title, key in sections:
         L += [f"## {title}", "", "| Item | Count |", "|---|---|"]
         L += [f"| {k} | {v} |" for k, v in sorted(stats[key].items())] or ["| (none) | 0 |"]
