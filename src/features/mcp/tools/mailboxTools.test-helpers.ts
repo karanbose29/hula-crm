@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import type { withTestDb } from "@/db/testing";
 import { hydrateActor } from "@/server/hydrateActor";
+import { parseFramedPayload } from "./untrustedFraming";
 
 export type TestDb = Parameters<Parameters<typeof withTestDb>[0]>[0];
 
@@ -59,7 +60,7 @@ export async function seedThreadWithMessage(
 
 export function payload(result: { content: Array<{ type: string; text?: string }> }): unknown {
   const first = result.content[0];
-  return first?.type === "text" ? JSON.parse(first.text ?? "null") : null;
+  return first?.type === "text" ? parseFramedPayload(first.text ?? "") : null;
 }
 
 export function errorText(result: { content: Array<{ type: string; text?: string }> }): string {

@@ -6,6 +6,7 @@ import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import type { HydratedActor } from "@/server/hydrateActor";
 import type { AppContext } from "@/server/trpc/context";
 import { err, ok, type Result } from "@/types/result";
+import { frameUntrustedPayload } from "./untrustedFraming";
 
 export type ToolCtx = AppContext;
 export type GetCtx = () => ToolCtx;
@@ -27,7 +28,7 @@ export class ToolRegistry {
 }
 
 export function toolResult(value: unknown): CallToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(value) }] };
+  return { content: [{ type: "text", text: frameUntrustedPayload(value) }] };
 }
 
 export function toolError(error: unknown): CallToolResult {

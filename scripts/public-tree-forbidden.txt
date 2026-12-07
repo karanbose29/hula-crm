@@ -30,3 +30,9 @@ scripts/oss-changelog.sh
 scripts/oss-changelog.test.sh
 scripts/oss-coauthors.sh
 scripts/oss-coauthors.test.sh
+data
+hula/data
+hula/private
+merged_canonical
+hula/deploy/.env
+hula/deploy/secrets

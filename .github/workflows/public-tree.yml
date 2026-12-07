@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   guard:
-    if: github.repository == 'sneg55/warpdrive'
+    if: github.repository == 'sneg55/warpdrive' || github.repository == 'karanbose29/hula-crm'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
