@@ -32,3 +32,16 @@ todo.md
 DESIGN.md
 oss/
 deploy/
+
+# Hula CRM: never commit CRM data, exports, generated reports or secrets
+/data/
+/hula/data/
+/hula/private/
+merged_canonical/
+DEDUP_REPORT.md
+*.xlsx
+*.xls
+/secrets/
+/hula/deploy/secrets/
+/hula/deploy/.env
+__pycache__/

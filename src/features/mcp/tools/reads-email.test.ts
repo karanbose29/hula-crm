@@ -7,6 +7,7 @@ import { buildAppContext } from "@/features/mcp/actorContext";
 import { hydrateActor } from "@/server/hydrateActor";
 import { registerReadTools } from "./reads";
 import { registerWriteTools } from "./writes";
+import { parseFramedPayload } from "./untrustedFraming";
 
 type TestDb = Parameters<Parameters<typeof withTestDb>[0]>[0];
 
@@ -33,7 +34,7 @@ async function seedDeal(db: TestDb, ownerId: string): Promise<string> {
 
 function payload(result: { content: Array<{ type: string; text?: string }> }): unknown {
   const first = result.content[0];
-  return first?.type === "text" ? JSON.parse(first.text ?? "null") : null;
+  return first?.type === "text" ? parseFramedPayload(first.text ?? "") : null;
 }
 
 test("list_email_drafts returns the drafts written for one deal", async () => {

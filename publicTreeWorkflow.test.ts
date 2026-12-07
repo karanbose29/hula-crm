@@ -18,6 +18,10 @@ describe("public tree workflow", () => {
     expect(workflow).toMatch(/if: github\.repository == 'sneg55\/warpdrive'/);
   });
 
+  it("also runs on the Hula CRM public repository, so its pushes get the same secret scan", () => {
+    expect(workflow).toMatch(/github\.repository == 'karanbose29\/hula-crm'/);
+  });
+
   it("never runs a public repository's pull requests on the self-hosted cluster pool", () => {
     expect(workflow).not.toMatch(/k8s-prod/);
     expect(workflow).toMatch(/runs-on: ubuntu-24\.04/);
