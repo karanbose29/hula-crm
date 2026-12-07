@@ -1,0 +1,36 @@
+# Shared HTTPS proxy for every site on the Hula VPS: the vendor portal and the CRM.
+# It is the only container that publishes ports. Each site joins the external "edge" network
+# and gives its proxied services a unique alias, so two projects can both have an "app".
+# Created once with: docker network create edge
+# Run: docker compose -p edge -f /opt/hula-crm/app/hula/deploy/edge/compose.yaml up -d
+name: edge
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      PORTAL_DOMAIN: vendors.hulaglobal.com
+      CRM_DOMAIN: crm.hulaglobal.com
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    logging: *logging
+
+networks:
+  edge:
+    external: true
+    name: edge
+
+volumes:
+  caddy_data:
+    external: true
+    name: vendor-portal_caddy_data
+  caddy_config:

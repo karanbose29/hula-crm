@@ -32,6 +32,7 @@ todo.md
 DESIGN.md
 oss/
 deploy/
+!/hula/deploy/
 
 # Hula CRM: never commit CRM data, exports, generated reports or secrets
 /data/

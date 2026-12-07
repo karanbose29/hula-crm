@@ -1,0 +1,47 @@
+# One Caddy for the whole VPS. Certificates live in the vendor portal's existing caddy_data
+# volume, so moving the proxy here does not reissue the portal's certificate.
+# No access logs on purpose: portal invitation links carry tokens in the URL path.
+
+# Vendor portal: the same block it served from its own Caddy, pointed at its edge alias.
+{$PORTAL_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	header -Server
+	reverse_proxy vendor-portal-app:8080
+}
+
+# CRM. HSTS lives here because only the TLS terminator knows the response went out over HTTPS.
+{$CRM_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	request_body {
+		max_size 80MB
+	}
+
+	@ws path /_ws*
+	reverse_proxy @ws hula-crm-ws:8080
+
+	reverse_proxy hula-crm-app:3000
+}
+
+# CRM file storage. Serves user-uploaded bytes from a sibling origin, so nothing stored can
+# be sniffed into HTML, run script, or be framed on another page.
+s3.{$CRM_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Content-Security-Policy "sandbox; default-src 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	request_body {
+		max_size 80MB
+	}
+
+	reverse_proxy hula-crm-garage:3900
+}
