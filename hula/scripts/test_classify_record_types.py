@@ -88,6 +88,21 @@ class ClassifyTest(unittest.TestCase):
         by_id, _, _ = self.classify()
         self.assertEqual({r["record_type"] for r in by_id.values()}, {"unclassified"})
 
+    def test_default_rule_fills_only_records_without_a_signal(self):
+        self.rules["default"] = "buyer"
+        by_id, unclassified, _ = self.classify()
+        self.assertEqual(by_id["o-none"]["record_type"], "buyer")
+        self.assertEqual(by_id["o-none"]["reason"], "default rule")
+        self.assertEqual(by_id["p3"]["record_type"], "buyer")
+        self.assertEqual(by_id["o-vendor"]["record_type"], "vendor")
+        self.assertEqual(by_id["o-both"]["record_type"], "unclassified")
+        self.assertEqual({u["canonical_id"] for u in unclassified}, {"o-both"})
+
+    def test_default_rule_must_be_a_record_type(self):
+        self.rules = {"default": "unclassified"}
+        with self.assertRaises(SystemExit):
+            crt.load_rules(self.write_rules())
+
     def test_unknown_rule_key_is_refused(self):
         self.rules = {"guess_everything": True}
         with self.assertRaises(SystemExit):

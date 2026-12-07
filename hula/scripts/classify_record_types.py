@@ -7,8 +7,10 @@ Read-only on its inputs. Two modes:
   classify  apply an approved rules file and write record_types.csv,
             unclassified.csv and a counts summary to --out
 
-Nothing is guessed: a record with no rule signal, or with signals for both
-sides, stays unclassified and is listed for a person to decide.
+Nothing is guessed: a record with signals for both sides stays unclassified
+and is listed for a person to decide. A record with no signal stays
+unclassified too, unless the rules file sets "default" (buyer, vendor or other),
+an explicit decision that applies to every record without a signal.
 """
 import argparse
 import collections
@@ -26,7 +28,9 @@ RULE_KEYS = {
     "other_org_labels": list,
     "buyer_person_custom": dict,
     "vendor_person_custom": dict,
+    "default": str,
 }
+DEFAULT_TYPES = ("", "buyer", "vendor", "other")
 
 
 def read_csv(path):
@@ -57,6 +61,8 @@ def load_rules(path):
         rules.setdefault(key, kind())
         if not isinstance(rules[key], kind):
             raise SystemExit(f"rule {key} must be a {kind.__name__}")
+    if rules["default"] not in DEFAULT_TYPES:
+        raise SystemExit(f"rule default must be one of {DEFAULT_TYPES[1:]}")
     return rules
 
 
@@ -91,10 +97,10 @@ def survey(canonical, min_count):
     return "\n".join(lines)
 
 
-def decide(signals):
+def decide(signals, default=""):
     sides = set(signals)
     if not sides:
-        return "unclassified", "no rule signal"
+        return (default, "default rule") if default else ("unclassified", "no rule signal")
     if len(sides) > 1:
         return "unclassified", "conflicting signals: " + "+".join(sorted(sides))
     return sides.pop(), "rule"
@@ -131,7 +137,7 @@ def classify(canonical, rules):
     out, unclassified = [], []
     org_type = {}
     for o in orgs:
-        kind, reason = decide(org_signals.get(o["canonical_id"], set()))
+        kind, reason = decide(org_signals.get(o["canonical_id"], set()), rules["default"])
         org_type[o["canonical_id"]] = kind
         out.append({"entity": "organization", "canonical_id": o["canonical_id"], "record_type": kind, "reason": reason})
     for p in people:
@@ -139,7 +145,7 @@ def classify(canonical, rules):
         inherited = org_type.get(p.get("org_canonical_id", ""), "unclassified")
         if inherited != "unclassified":
             own.add(inherited)
-        kind, reason = decide(own)
+        kind, reason = decide(own, rules["default"])
         if reason == "rule" and not person_signals.get(p["canonical_id"]):
             reason = "inherited from organization"
         out.append({"entity": "person", "canonical_id": p["canonical_id"], "record_type": kind, "reason": reason})
