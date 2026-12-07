@@ -191,7 +191,7 @@ def build_people(src, org_of, stats):
                                      if p["e164"] and r["nkey"]], "person_phone_and_name",
                 lambda r: r["org_cluster"], stats)
     link_name_within_org(uf, recs, stats)
-    count_unique_name_only_candidates(uf, recs, stats)
+    stats["_name_only_pairs"] = unique_name_only_pairs(uf, recs, stats)
     for r in recs:
         d = stats["diagnostics"]
         d[f"people:{r['sys']}:records"] += 1
@@ -205,7 +205,9 @@ def build_people(src, org_of, stats):
     return recs, uf
 
 
-def count_unique_name_only_candidates(uf, recs, stats):
+def unique_name_only_pairs(uf, recs, stats):
+    """Pairs of (pipedrive key, bigin key) whose clusters are single-source and whose two-or-more
+    word name occurs exactly once on each side. Reported as possible duplicates, never merged."""
     systems = collections.defaultdict(set)
     for r in recs:
         systems[uf.find(r["key"])].add(r["sys"])
@@ -214,8 +216,10 @@ def count_unique_name_only_candidates(uf, recs, stats):
         root = uf.find(r["key"])
         if len(systems[root]) == 1 and len(r["nkey"].split()) >= 2:
             buckets[r["nkey"]][r["sys"]].add(root)
-    stats["diagnostics"]["people:unique_name_only_candidates_not_merged"] += sum(
-        1 for b in buckets.values() if len(b["pipedrive"]) == 1 and len(b["zoho_bigin"]) == 1)
+    pairs = [(next(iter(b["pipedrive"])), next(iter(b["zoho_bigin"])))
+             for b in buckets.values() if len(b["pipedrive"]) == 1 and len(b["zoho_bigin"]) == 1]
+    stats["diagnostics"]["people:unique_name_only_candidates_not_merged"] += len(pairs)
+    return pairs
 
 
 def link_name_within_org(uf, recs, stats):
@@ -383,7 +387,7 @@ def canonical_orgs(clusters):
     return rows
 
 
-def canonical_people(clusters, org_cid_of):
+def canonical_people(clusters, org_cid_of, dup_of, stats):
     rows = []
     bigin_custom = ["Contact Type", "Program Interest", "Lifecycle Stage", "Lead Temperature", "Region",
                     "Deal Year", "Lead Source", "Email Opt Out", "Email Status", "Unsubscribed Mode",
@@ -409,11 +413,25 @@ def canonical_people(clusters, org_cid_of):
             "org_canonical_id": org, "title": g(row, "Title", "Job title"), "country": p["country"],
             "owner_source": g(row, "Contact Owner", "Owner"), "linkedin": g(row, "LinkedIn"),
             "bigin_custom_fields": jl(custom),
+            "review_flags": "|".join(people_flags(emails, phones, org, c["cid"] in dup_of, stats)),
+            "possible_duplicate_of": dup_of.get(c["cid"], ""),
             "created_at": min((m["created"] for m in allm if m["created"]), default=""),
             "source_ids": jl([m["key"] for m in allm]), "member_count": len(allm),
             "match_rules": "|".join(c["rules"]),
         })
     return rows
+
+
+def people_flags(emails, phones, org, is_dup, stats):
+    flags = [f for f, missing in (("no_email", not emails), ("no_phone", not any(p["e164"] for p in phones)),
+                                  ("no_company", not org)) if missing]
+    if "no_email" in flags or "no_company" in flags:
+        flags.append("needs_enrichment")
+        stats["review"]["people_needing_enrichment"] += 1
+    if is_dup:
+        flags.append("possible_duplicate")
+        stats["review"]["people_flagged_possible_duplicate"] += 1
+    return flags
 
 
 def money(c, rates, args, stats):
@@ -455,23 +473,32 @@ def canonical_deals(clusters, rates, args, stats):
         pd_status = g(d, "Status") if d else ""
         stage = g(truth, "Stage")
         status = deal_status(stage) if b is not None else (pd_status.lower() or "open")
-        stats["deal_status"][status] += 1
+        status_source = "zoho_bigin" if b is not None else "pipedrive_only"
+        tags = g(truth, "Tag", "Label")
+        if b is not None and d is not None and pd_status.lower() == "won" and status == "open":
+            stats["diagnostics"]["deals:pipedrive_won_but_bigin_open"] += 1
         if b is not None and d is not None and pd_status.lower() in ("won", "lost") and status == "open":
             edited = iso_date(g(b, "Modified Time")) > iso_date(g(b, "Created Time"))
             stats["diagnostics"]["deals:pipedrive_closed_but_bigin_open"] += 1
             stats["diagnostics"]["deals:pipedrive_closed_but_bigin_open:" + ("edited_in_bigin_after_creation" if edited else "never_edited_in_bigin")] += 1
+            if pd_status.lower() == "lost":
+                status, status_source = "lost", "pipedrive_lost_recovered"
+                tags = ", ".join(x for x in (tags, "recovered-lost") if x)
+                stats["recovered"]["pipedrive_lost_status_restored"] += 1
+        stats["deal_status"][status] += 1
         if len(c["bigin"]) > 1:
             stats["conflicts"]["multiple_bigin_deals_in_cluster"] += 1
         rows.append({
             "canonical_id": c["cid"], "title": g(truth, "Deal Name", "Title"),
             "truth_source": "zoho_bigin" if b is not None else "pipedrive_only",
             "pipeline": g(truth, "Pipeline"), "sub_pipeline": g(b, "Sub-Pipeline") if b else "",
-            "stage": stage, "status": status, "owner_source": g(truth, "Deal Owner", "Owner"),
+            "stage": stage, "status": status, "status_source": status_source,
+            "owner_source": g(truth, "Deal Owner", "Owner"),
             **money(c, rates, args, stats),
             "close_date": iso_date(g(truth, "Closing Date", "Expected close date", "Deal closed on")),
             "person_canonical_id": c.get("person_cid", ""), "org_canonical_id": c.get("org_cid", ""),
-            "tags": g(truth, "Tag", "Label"), "description": g(b, "Description") if b else "",
-            "lost_reason": g(truth, "Lost reason"), "source_channel": g(truth, "Source channel"),
+            "tags": tags, "description": g(b, "Description") if b else "",
+            "lost_reason": g(truth, "Lost reason") or (g(d, "Lost reason") if d else ""), "source_channel": g(truth, "Source channel"),
             "region": g(b, "Region") if b else "", "course_type": g(b, "Course Type") if b else "",
             "deal_year": g(b, "Deal Year") if b else "", "product_type": g(d, "Product Type") if d else "",
             "pd_pipeline": g(d, "Pipeline") if d else "", "pd_stage": g(d, "Stage") if d else "",
@@ -528,8 +555,28 @@ def build_notes(src, pmap, dmap, omap, stats):
     return rows
 
 
-def build_activities(src, pmap, dmap, omap, stats):
+def unique_index(rows, field, keyfn):
+    idx = collections.defaultdict(set)
+    for r in rows:
+        k = keyfn(r[field])
+        if k:
+            idx[k].add(r["canonical_id"])
+    return idx
+
+
+def link_by_related_name(text, indexes):
+    for rule, idx, kfn in indexes:
+        hits = idx.get(kfn(text), set())
+        if len(hits) == 1:
+            return rule, next(iter(hits))
+    return "standalone", ""
+
+
+def build_activities(src, pmap, dmap, omap, stats, deal_rows=(), ppl_rows=(), org_rows=()):
     rows, by_id, seen = [], {}, {}
+    indexes = [("related_to_unique_deal_title", unique_index(deal_rows, "title", person_name_key), person_name_key),
+               ("related_to_unique_person_name", unique_index(ppl_rows, "full_name", person_name_key), person_name_key),
+               ("related_to_unique_org_name", unique_index(org_rows, "name", company_key), company_key)]
     for f in src.get("bg_tasks", []):
         for row in f["rows"]:
             tid = norm_id(row.get("Task Id"))
@@ -543,12 +590,22 @@ def build_activities(src, pmap, dmap, omap, stats):
             stats["diagnostics"]["tasks:has_related_to_id"] += bool(rel)
             stats["diagnostics"]["tasks:has_contact_id"] += bool(norm_id(row.get("Contact Name.id")))
             stats["diagnostics"]["tasks:resolved_to_deal_person_or_org"] += bool(deal or org or person)
+            link_rule = "source_id" if (deal or org or person) else "standalone"
+            if link_rule == "standalone" and g(row, "Related To"):
+                stats["diagnostics"]["tasks:has_related_to_text_without_id"] += 1
+                link_rule, cid = link_by_related_name(g(row, "Related To"), indexes)
+                if link_rule != "standalone":
+                    stats["diagnostics"]["tasks:linked_by_related_to_name"] += 1
+                    deal = cid if link_rule.endswith("deal_title") else deal
+                    person = cid if link_rule.endswith("person_name") else person
+                    org = cid if link_rule.endswith("org_name") else org
             rec = {"canonical_id": canon_id("activity", ["zoho_bigin:task:" + tid]), "type": g(row, "Type of Activity") or "task",
                    "subject": g(row, "Subject"), "description": g(row, "Description"), "due_date": iso_date(g(row, "Due Date")),
                    "status": g(row, "Status"), "done": g(row, "Status").lower() in ("completed", "done"),
                    "done_at": g(row, "Closed Time", "Marked as done time"), "priority": g(row, "Priority"),
                    "owner_source": g(row, "Task Owner"), "deal_canonical_id": deal, "person_canonical_id": person,
-                   "org_canonical_id": org, "created_at": g(row, "Created Time"), "source_ids": ["zoho_bigin:task:" + tid]}
+                   "org_canonical_id": org, "created_at": g(row, "Created Time"), "link_rule": link_rule,
+                   "source_ids": ["zoho_bigin:task:" + tid]}
             by_id[tid] = rec
             seen[(deal or person or org, body_key(rec["subject"]), rec["due_date"])] = rec
             rows.append(rec)
@@ -569,13 +626,14 @@ def build_activities(src, pmap, dmap, omap, stats):
                    "done": g(row, "Done").lower() in ("done", "true", "1", "yes"), "done_at": g(row, "Marked as done time"),
                    "priority": g(row, "Priority"), "owner_source": g(row, "Assigned to user", "Owner"),
                    "deal_canonical_id": deal, "person_canonical_id": person, "org_canonical_id": org,
-                   "created_at": g(row, "Add time"), "source_ids": ["pipedrive:activity:" + aid]}
+                   "created_at": g(row, "Add time"), "link_rule": "source_id" if k[0] else "standalone",
+                   "source_ids": ["pipedrive:activity:" + aid]}
             stats["recovered"]["pipedrive_activities_not_in_bigin"] += 1
             seen[k] = rec
             rows.append(rec)
     for r in rows:
         if not (r["deal_canonical_id"] or r["person_canonical_id"] or r["org_canonical_id"]):
-            stats["orphans"]["activities_without_parent"] += 1
+            stats["orphans"]["activities_without_parent_imported_standalone"] += 1
         r["source_ids"] = jl(r["source_ids"])
     return rows
 
@@ -734,10 +792,14 @@ def main(argv=None):
 
     rates = load_fx(args.fx_rates)
     org_rows = canonical_orgs(org_clusters)
-    ppl_rows = canonical_people(ppl_clusters, org_cid)
+    dup_of = {}
+    for pk, bk in stats.pop("_name_only_pairs", []):
+        a, b = ppl_cid[pk], ppl_cid[bk]
+        dup_of[a], dup_of[b] = b, a
+    ppl_rows = canonical_people(ppl_clusters, org_cid, dup_of, stats)
     deal_rows = canonical_deals(deal_clusters, rates, args, stats)
     note_rows = build_notes(src, ppl_cid, deal_cid, org_cid, stats)
-    act_rows = build_activities(src, ppl_cid, deal_cid, org_cid, stats)
+    act_rows = build_activities(src, ppl_cid, deal_cid, org_cid, stats, deal_rows, ppl_rows, org_rows)
     hist_rows = build_stage_history(src, deal_cid, stats)
     for name, cl in (("organizations", org_clusters), ("people", ppl_clusters), ("deals", deal_clusters)):
         coverage(name, cl, args, stats)
@@ -760,6 +822,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in (("organizations", org_rows), ("people", ppl_rows), ("deals", deal_rows), ("notes", note_rows),
                        ("activities", act_rows), ("stage_history", hist_rows), ("source_record_mappings", mappings),
+                       ("people_possible_duplicates", [{"canonical_id": a, "possible_duplicate_of": b, "rule": "unique_full_name_only"}
+                                                       for a, b in sorted(dup_of.items()) if a < b]),
                        ("merge_log", merge_log)):
         write_csv(out / f"{name}.csv", rows)
 

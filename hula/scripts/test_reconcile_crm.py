@@ -58,7 +58,7 @@ BG_CT_H = ["Contact Id", "Contact Owner", "First Name", "Last Name", "Email", "M
            "Created Time", "Modified Time", "Contact Name", "Mailing Country", "Customer ID", "Lead Temperature"]
 BG_DEAL_H = ["Deal Id", "Deal Owner", "Deal Name", "Company Name.id", "Contact Name.id", "Stage", "Amount",
              "Created Time", "Modified Time", "Pipeline", "Lead ID"]
-BG_TASK_H = ["Task Id", "Task Owner", "Subject", "Due Date", "Related To.id", "Contact Name.id", "Status", "Created Time"]
+BG_TASK_H = ["Task Id", "Task Owner", "Subject", "Due Date", "Related To.id", "Related To", "Contact Name.id", "Status", "Created Time"]
 
 
 def build_fixture(root):
@@ -77,6 +77,7 @@ def build_fixture(root):
         {"ID": "12", "Name": "Lost Person", "Email - Work": "lost@nowhere.example.test"},
         {"ID": "13", "Name": "Chitra Menon", "Organization ID": "1"},
         {"ID": "14", "Name": "Sales", "Organization ID": "1"},
+        {"ID": "15", "Name": "Dev Kumar"},
     ])
     write_xlsx(pd / "deals-June2026.xlsx", PD_DEAL_H, [
         {"ID": "100", "Title": "Alpha AW25", "Status": "open", "Value": "1000", "Currency of Value": "EUR",
@@ -106,6 +107,7 @@ def build_fixture(root):
          "Company Name.id": "zcrm_900", "Created Time": "2025-06-01 10:00:00"},
         {"Contact Id": "zcrm_505", "Contact Name": "Sales", "Company Name.id": "zcrm_900",
          "Created Time": "2025-06-01 10:00:00"},
+        {"Contact Id": "zcrm_506", "Contact Name": "Dev Kumar", "Created Time": "2025-06-01 10:00:00"},
     ] + [{"Contact Id": f"zcrm_60{i}", "Contact Name": f"Desk {i}", "Email": "info@shared.example.test",
           "Created Time": "2025-06-01 10:00:00"} for i in range(5)])
     for name, rows in (("Pipelines_2026_a.zip", [
@@ -124,6 +126,10 @@ def build_fixture(root):
         write_zip_csv(bg / name, BG_DEAL_H, rows)
     write_zip_csv(bg / "Tasks_1.zip", BG_TASK_H, [
         {"Task Id": "zcrm_800", "Subject": "Send costing", "Related To.id": "zcrm_700", "Status": "Completed"},
+        {"Task Id": "zcrm_801", "Subject": "Chase reorder", "Related To": "Beta Reorder"},
+        {"Task Id": "zcrm_802", "Subject": "Intro call", "Related To": "Chitra Menon"},
+        {"Task Id": "zcrm_803", "Subject": "Follow up on Beta SS26", "Related To": "Beta SS26"},
+        {"Task Id": "zcrm_804", "Subject": "Old reminder"},
     ])
     fx = root / "fx.csv"
     fx.write_text("date,currency,usd_per_unit\n2025-01-09,EUR,1.03\n2025-02-01,EUR,1.05\n")
@@ -194,7 +200,7 @@ class ReconcileTests(unittest.TestCase):
     def test_every_source_record_maps_to_exactly_one_canonical_record(self):
         keys = [(m["entity"], m["source_system"], m["source_record_id"]) for m in self.maps]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(len(keys), 6 + 16 + 8)
+        self.assertEqual(len(keys), 6 + 18 + 8)
 
     def test_person_merges_on_email_and_on_phone_plus_name_across_sources(self):
         rows = self.find(self.people, "pipedrive:person:10")
@@ -209,10 +215,37 @@ class ReconcileTests(unittest.TestCase):
     def test_single_word_name_in_the_same_company_is_not_enough_to_merge(self):
         self.assertEqual(len(self.find(self.people, "pipedrive:person:14")[0]["source_ids"].split(",")), 1)
 
-    def test_bigin_open_stage_wins_over_pipedrive_lost_status(self):
+    def test_pipedrive_lost_status_is_recovered_onto_the_bigin_deal_and_its_stage(self):
         row = self.find(self.deals, "zoho_bigin:deal:703")[0]
         self.assertIn("pipedrive:deal:103", row["source_ids"])
-        self.assertEqual((row["stage"], row["status"], row["pd_status"]), ("Follow Up-1", "open", "lost"))
+        self.assertEqual((row["pipeline"], row["stage"], row["status"], row["status_source"]),
+                         ("Sales Pipeline", "Follow Up-1", "lost", "pipedrive_lost_recovered"))
+        self.assertIn("recovered-lost", row["tags"])
+
+    def test_bigin_status_stays_when_pipedrive_was_not_lost(self):
+        row = self.find(self.deals, "zoho_bigin:deal:700")[0]
+        self.assertEqual((row["status"], row["status_source"]), ("open", "zoho_bigin"))
+
+    def test_no_contact_is_dropped_and_name_only_lookalikes_are_flagged_not_merged(self):
+        pd_row = self.find(self.people, "pipedrive:person:15")[0]
+        bg_row = self.find(self.people, "zoho_bigin:person:506")[0]
+        self.assertNotEqual(pd_row["canonical_id"], bg_row["canonical_id"])
+        self.assertEqual(pd_row["possible_duplicate_of"], bg_row["canonical_id"])
+        self.assertEqual(bg_row["possible_duplicate_of"], pd_row["canonical_id"])
+        self.assertIn("needs_enrichment", bg_row["review_flags"])
+        self.assertIn("no_email", bg_row["review_flags"])
+
+    def test_orphan_tasks_link_by_unique_related_to_name_else_stay_standalone(self):
+        acts = {json.loads(a["source_ids"])[0]: a for a in self.load("activities")}
+        deal703 = self.find(self.deals, "zoho_bigin:deal:703")[0]["canonical_id"]
+        chitra = self.find(self.people, "zoho_bigin:person:504")[0]["canonical_id"]
+        self.assertEqual((acts["zoho_bigin:task:801"]["deal_canonical_id"], acts["zoho_bigin:task:801"]["link_rule"]),
+                         (deal703, "related_to_unique_deal_title"))
+        self.assertEqual(acts["zoho_bigin:task:802"]["person_canonical_id"], chitra)
+        for standalone in ("zoho_bigin:task:803", "zoho_bigin:task:804"):
+            a = acts[standalone]
+            self.assertEqual((a["deal_canonical_id"], a["person_canonical_id"], a["org_canonical_id"], a["link_rule"]),
+                             ("", "", "", "standalone"))
 
     def test_deals_without_a_usable_usd_amount_are_flagged_for_manual_entry(self):
         lost = self.find(self.deals, "pipedrive:deal:102")[0]
@@ -265,6 +298,7 @@ class ReconcileTests(unittest.TestCase):
 
     def test_activity_gap_and_recovered_note_are_reported(self):
         self.assertIn("| activities_missing_vs_pipedrive_counts | 2 |", self.report)
+        self.assertIn("| tasks:linked_by_related_to_name | 2 |", self.report)
         notes = self.load("notes")
         self.assertEqual(len(notes), 1)
 
