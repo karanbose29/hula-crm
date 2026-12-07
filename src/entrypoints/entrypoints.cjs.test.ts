@@ -1,7 +1,14 @@
 import { build } from "esbuild";
 import { expect, it } from "vitest";
 
-const entrypoints = ["migrate.ts", "seedVendorOnboarding.ts", "sweepSpam.ts", "worker.ts", "ws.ts"];
+const entrypoints = [
+  "importCanonical.ts",
+  "migrate.ts",
+  "seedVendorOnboarding.ts",
+  "sweepSpam.ts",
+  "worker.ts",
+  "ws.ts",
+];
 
 it.each(
   entrypoints,

@@ -42,7 +42,7 @@ export function toDef(row: CustomFieldDefRow): CustomFieldDef {
   };
 }
 
-function slugify(name: string): string {
+export function slugify(name: string): string {
   return name
     .trim()
     .toLowerCase()
