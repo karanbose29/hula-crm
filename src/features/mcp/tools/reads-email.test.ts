@@ -6,8 +6,8 @@ import { seedPipelineWithStages, seedUser } from "@/db/testing/factories";
 import { buildAppContext } from "@/features/mcp/actorContext";
 import { hydrateActor } from "@/server/hydrateActor";
 import { registerReadTools } from "./reads";
-import { registerWriteTools } from "./writes";
 import { parseFramedPayload } from "./untrustedFraming";
+import { registerWriteTools } from "./writes";
 
 type TestDb = Parameters<Parameters<typeof withTestDb>[0]>[0];
 

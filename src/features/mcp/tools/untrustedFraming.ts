@@ -4,16 +4,30 @@ export const UNTRUSTED_TAG = "untrusted_crm_data";
 
 const INVISIBLE_CHARS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/g;
 const TAG_CHARS = /[\u{E0000}-\u{E007F}]/gu;
-const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const ALLOWED_WHITESPACE_CODES = new Set([0x09, 0x0a, 0x0d]);
+const C0_CONTROL_END = 0x1f;
+const DELETE_CODE = 0x7f;
+
+function isStrippedControl(code: number): boolean {
+  if (ALLOWED_WHITESPACE_CODES.has(code)) return false;
+  return code <= C0_CONTROL_END || code === DELETE_CODE;
+}
+
+function stripControlChars(value: string): string {
+  let out = "";
+  for (const ch of value) {
+    if (!isStrippedControl(ch.codePointAt(0) ?? 0)) out += ch;
+  }
+  return out;
+}
+
 const DELIMITER_SPOOF = new RegExp(`<\\s*/?\\s*${UNTRUSTED_TAG}`, "gi");
 const ROLE_SPOOF = /<\s*\/?\s*(system|assistant|user|tool_result|function_results|instructions?)\b/gi;
 
 export function sanitizeUntrustedString(value: string): string {
-  return value
-    .normalize("NFKC")
+  return stripControlChars(value.normalize("NFKC"))
     .replace(INVISIBLE_CHARS, "")
     .replace(TAG_CHARS, "")
-    .replace(CONTROL_CHARS, "")
     .replace(DELIMITER_SPOOF, "[removed-delimiter]")
     .replace(ROLE_SPOOF, (match) => match.replace("<", "\u2039"));
 }
