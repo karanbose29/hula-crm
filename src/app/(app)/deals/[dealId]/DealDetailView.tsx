@@ -15,6 +15,7 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { can } from "@/features/permissions/can";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { bindDbActor } from "@/server/bindDbActor";
 import { DealWorkspaceClient } from "./DealWorkspaceClient";
 
@@ -26,6 +27,9 @@ export async function DealDetailView({ dealId }: { dealId: string }): Promise<Re
   await timingRoute("/deals/[dealId]");
   const loaded = await loadDeal(dealId);
   if (loaded.kind === "ok") bindDbActor(loaded);
+  if (loaded.kind === "ok") {
+    await logVendorRecordView(loaded.ctx.db, "deal", dealId, AbortSignal.timeout(5_000));
+  }
   if (loaded.kind === "unauth") {
     redirect("/login");
   }

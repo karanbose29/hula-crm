@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { activityListFilter, activitySortInput } from "@/features/activities/schemas";
 import { orgFilterSchema, personFilterSchema } from "@/features/contacts/contactFilter";
 import { orgSortInput, personSortInput } from "@/features/contacts/schemas";
@@ -66,7 +67,9 @@ export function registerReadTools(server: McpServer, getCtx: GetCtx): ToolRegist
         );
       }
       const result = await getWorkspace(ctx.db, toAuthUser(ctx.actor), input.id, signal);
-      return result.ok ? toolResult(result.value) : toolError(result.error);
+      if (!result.ok) return toolError(result.error);
+      await logVendorRecordView(ctx.db, "deal", input.id, signal);
+      return toolResult(result.value);
     },
   });
   registerTool(server, registry, {

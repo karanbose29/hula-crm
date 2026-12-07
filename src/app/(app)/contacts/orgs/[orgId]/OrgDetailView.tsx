@@ -11,6 +11,7 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { can } from "@/features/permissions/can";
 import type { VisiblePersonOrOrg } from "@/features/permissions/types";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { bindDbActor } from "@/server/bindDbActor";
 import { OrgDetailClient } from "./OrgDetailClient";
 
@@ -21,6 +22,9 @@ export const loadOrg = cachedDetailLoad((ctx, actor, orgId) =>
 export async function OrgDetailView({ orgId }: { orgId: string }): Promise<React.ReactNode> {
   const loaded = await loadOrg(orgId);
   if (loaded.kind === "ok") bindDbActor(loaded);
+  if (loaded.kind === "ok") {
+    await logVendorRecordView(loaded.ctx.db, "organization", orgId, AbortSignal.timeout(5_000));
+  }
   if (loaded.kind === "unauth") {
     redirect("/login");
   }

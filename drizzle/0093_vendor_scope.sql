@@ -48,7 +48,7 @@ BEGIN
           AND wd_vendor_activity_row(a.deal_id, a.lead_id, a.person_id, a.org_id, a.owner_id, a.assignee_id, p_user)
       );
     WHEN 'note' THEN
-      RETURN EXISTS (SELECT 1 FROM notes n WHERE n.id = eid AND wd_vendor_entity_for(n.entity_type, n.entity_id, p_user));
+      RETURN EXISTS (SELECT 1 FROM notes n WHERE n.id = eid AND wd_vendor_entity_for(n.entity_type::text, n.entity_id, p_user));
     WHEN 'comment' THEN
       RETURN EXISTS (SELECT 1 FROM comments c WHERE c.id = eid AND wd_vendor_entity_for('note', c.note_id, p_user));
     ELSE
@@ -76,19 +76,19 @@ CREATE POLICY "wd_record_scope" ON "activity_guests" USING ((SELECT wd_actor_sco
 ALTER TABLE "activity_participants" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE POLICY "wd_record_scope" ON "activity_participants" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('activity', activity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('activity', activity_id)));--> statement-breakpoint
 ALTER TABLE "change_logs" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE POLICY "wd_record_scope" ON "change_logs" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id)));--> statement-breakpoint
+CREATE POLICY "wd_record_scope" ON "change_logs" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id)));--> statement-breakpoint
 ALTER TABLE "notes" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE POLICY "wd_record_scope" ON "notes" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id)));--> statement-breakpoint
+CREATE POLICY "wd_record_scope" ON "notes" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id)));--> statement-breakpoint
 ALTER TABLE "files" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE POLICY "wd_record_scope" ON "files" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id)));--> statement-breakpoint
 ALTER TABLE "contact_followers" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE POLICY "wd_record_scope" ON "contact_followers" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type, entity_id)));--> statement-breakpoint
+CREATE POLICY "wd_record_scope" ON "contact_followers" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(entity_type::text, entity_id)));--> statement-breakpoint
 ALTER TABLE "notifications" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE POLICY "wd_record_scope" ON "notifications" USING ((SELECT wd_actor_scope()) = 'all' OR (entity_id IS NULL OR wd_vendor_entity(entity_type, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (entity_id IS NULL OR wd_vendor_entity(entity_type, entity_id)));--> statement-breakpoint
+CREATE POLICY "wd_record_scope" ON "notifications" USING ((SELECT wd_actor_scope()) = 'all' OR (entity_id IS NULL OR wd_vendor_entity(entity_type::text, entity_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (entity_id IS NULL OR wd_vendor_entity(entity_type::text, entity_id)));--> statement-breakpoint
 ALTER TABLE "comments" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE POLICY "wd_record_scope" ON "comments" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('note', note_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('note', note_id)));--> statement-breakpoint
 ALTER TABLE "mentions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE POLICY "wd_record_scope" ON "mentions" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(source, source_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(source, source_id)));--> statement-breakpoint
+CREATE POLICY "wd_record_scope" ON "mentions" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(source::text, source_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity(source::text, source_id)));--> statement-breakpoint
 ALTER TABLE "deal_followers" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE POLICY "wd_record_scope" ON "deal_followers" USING ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('deal', deal_id))) WITH CHECK ((SELECT wd_actor_scope()) = 'all' OR (wd_vendor_entity('deal', deal_id)));--> statement-breakpoint
 ALTER TABLE "deal_labels" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
@@ -244,7 +244,7 @@ CREATE FUNCTION "wd_scope_notification"() RETURNS trigger LANGUAGE plpgsql SECUR
 BEGIN
   IF NEW.entity_id IS NOT NULL
      AND wd_user_scope(NEW.user_id) = 'vendor'
-     AND NOT wd_vendor_entity_for(NEW.entity_type, NEW.entity_id, NEW.user_id) THEN
+     AND NOT wd_vendor_entity_for(NEW.entity_type::text, NEW.entity_id, NEW.user_id) THEN
     RETURN NULL;
   END IF;
   RETURN NEW;
