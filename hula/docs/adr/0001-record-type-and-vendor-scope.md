@@ -26,11 +26,11 @@ Hiding menus or filtering in some queries would leave the next forgotten query, 
 
    The application connects as a role that is not the table owner and not a superuser, so policies apply. Migrations run as the owner, which bypasses policies, and the policy helper functions run as the owner (`SECURITY DEFINER`) so they can read parent rows without recursion.
 
-4. **Application gates in front of the database.** tRPC procedures and MCP tools run through an allowlist for vendor scope; anything not on it answers "not found". The shared `canSee` and deal predicate fail closed when a record's side is unknown. A buyer record asked for by ID returns the same "not found" as a missing record, because the row is invisible to the query.
+4. **Application gates in front of the database.** For vendor scope, tRPC routers and MCP tools run through allowlists (`VENDOR_SCOPE_TRPC_ROUTERS`, `VENDOR_SCOPE_MCP_TOOLS`); a router outside the list answers "not found", and a tool outside the list does not exist for that session. The existing `canSee` and deal visibility predicates are unchanged; record-side filtering is left to the database, so there is one rule to keep correct. A buyer record asked for by ID returns the same "not found" as a missing record, because the row is invisible to the query.
 
 5. **Vendor pipeline rules in the database.** The vendor pipeline's closing stages set the deal status (Approved is won; Declined and Not interested are lost), the existing trigger stops AI agents from closing deals, vendor deals carry no value, and a vendor deal may only link vendor organizations and persons.
 
-6. **Audit.** Changes are already attributed (actor type, actor, label, OAuth client). Views and exports of vendor records are written to `record_access_log` with record IDs, action and counts only, never record contents, document contents, codes or tokens.
+6. **Audit.** Changes are already attributed (actor type, actor, label, OAuth client). Views of vendor records by vendor-scope actors (organization, person and deal pages, and the agent's `get_deal`) are written to `record_access_log` with record IDs and action only, never record contents, document contents, codes or tokens. Export, import and reports are not open to vendor scope, so there is nothing of theirs to log yet. Vendor-scope actors cannot read the log.
 
 ## Consequences
 

@@ -22,7 +22,9 @@ export class ToolRegistry {
 
   async invoke(name: string, input: unknown): Promise<CallToolResult> {
     const handler = this.handlers.get(name);
-    if (handler === undefined) return toolError(`Unknown tool: ${name}`);
+    if (handler === undefined) {
+      return { isError: true, content: [{ type: "text", text: `Unknown tool: ${name}` }] };
+    }
     return handler(input, AbortSignal.timeout(10_000));
   }
 }

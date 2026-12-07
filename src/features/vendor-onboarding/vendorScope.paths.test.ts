@@ -77,9 +77,7 @@ describe("tRPC paths for a vendor onboarding person", () => {
     expectNoBuyerData(await caller.contacts.listOrgs({}));
     expectNoBuyerData(await caller.search.query({ q: "Buyer" }));
     expectNoBuyerData(await caller.deal.list({}).catch(() => []));
-    expectNoBuyerData(
-      await caller.deal.board({ pipelineId: w.buyerPipelineId }).catch(() => []),
-    );
+    expectNoBuyerData(await caller.deal.board({ pipelineId: w.buyerPipelineId }).catch(() => []));
   });
 
   it("returns no buyer attachment links", async () => {
@@ -158,15 +156,18 @@ describe("MCP tools for the vendor onboarding agent", () => {
     expectNoBuyerData(await tools.read(tool, input));
   });
 
-  it.each(["list_leads", "get_lead", "list_emails", "search_emails", "list_mailboxes"])(
-    "%s is not available to the agent",
-    async (tool) => {
-      const tools = await agentTools();
-      const result = await tools.read(tool, {});
-      expect(result.isError).toBe(true);
-      expect(JSON.stringify(result)).toContain("Unknown tool");
-    },
-  );
+  it.each([
+    "list_leads",
+    "get_lead",
+    "list_emails",
+    "search_emails",
+    "list_mailboxes",
+  ])("%s is not available to the agent", async (tool) => {
+    const tools = await agentTools();
+    const result = await tools.read(tool, {});
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain("Unknown tool");
+  });
 
   it("cannot update a buyer deal", async () => {
     const tools = await agentTools();
