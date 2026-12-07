@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users, visibilityGroups, visibilityLevelEnum } from "./identity";
+import { recordTypeEnum } from "./recordTypes";
 
 const tsvector = customType<{ data: string }>({
   dataType: () => "tsvector",
@@ -34,6 +35,7 @@ export const organizations = pgTable(
     employeeCount: integer("employee_count"),
     annualRevenue: numeric("annual_revenue", { precision: 14, scale: 2 }),
     linkedinUrl: text("linkedin_url"),
+    recordType: recordTypeEnum("record_type").notNull().default("unclassified"),
     ownerId: uuid("owner_id")
       .notNull()
       .references(() => users.id),
