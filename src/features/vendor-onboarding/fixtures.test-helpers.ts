@@ -8,6 +8,7 @@ export interface VendorWorld {
   vendorUserId: string;
   agentUserId: string;
   buyerUserId: string;
+  salesAgentUserId: string;
   adminUserId: string;
   vendorPipelineId: string;
   vendorStageIds: Record<string, string>;
@@ -50,6 +51,12 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
     actorLabel: "agent-vendor-onboarding",
   });
   const buyerUser = await seedUser(db, { email: "sales@buyer.example.test", name: "Sales Person" });
+  const salesAgent = await seedUser(db, {
+    email: "agent-sales@agents.example.test",
+    name: "Sales Agent",
+    actorType: "ai_agent",
+    actorLabel: "agent-sales",
+  });
   const adminUser = await seedUser(db, {
     email: "admin@hula.example.test",
     name: "Admin",
@@ -172,6 +179,7 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
     vendorUserId: vendorUser.id,
     agentUserId: agentUser.id,
     buyerUserId: buyerUser.id,
+    salesAgentUserId: salesAgent.id,
     adminUserId: adminUser.id,
     vendorPipelineId: seed.pipelineId,
     vendorStageIds,

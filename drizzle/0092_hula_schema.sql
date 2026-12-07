@@ -1,6 +1,6 @@
 CREATE TYPE "public"."pipeline_record_type" AS ENUM('buyer', 'vendor');--> statement-breakpoint
 CREATE TYPE "public"."record_access_action" AS ENUM('view', 'list', 'export');--> statement-breakpoint
-CREATE TYPE "public"."record_scope" AS ENUM('all', 'vendor');--> statement-breakpoint
+CREATE TYPE "public"."record_scope" AS ENUM('all', 'buyer', 'vendor');--> statement-breakpoint
 CREATE TYPE "public"."record_type" AS ENUM('buyer', 'vendor', 'other', 'unclassified');--> statement-breakpoint
 CREATE TYPE "public"."stage_close_status" AS ENUM('won', 'lost');--> statement-breakpoint
 CREATE TABLE "record_access_log" (
@@ -16,7 +16,7 @@ CREATE TABLE "record_access_log" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-ALTER TABLE "permission_sets" ADD COLUMN "record_scope" "record_scope" DEFAULT 'all' NOT NULL;--> statement-breakpoint
+ALTER TABLE "permission_sets" ADD COLUMN "record_scope" "record_scope" DEFAULT 'buyer' NOT NULL;--> statement-breakpoint
 ALTER TABLE "organizations" ADD COLUMN "record_type" "record_type" DEFAULT 'unclassified' NOT NULL;--> statement-breakpoint
 ALTER TABLE "persons" ADD COLUMN "record_type" "record_type" DEFAULT 'unclassified' NOT NULL;--> statement-breakpoint
 ALTER TABLE "pipelines" ADD COLUMN "record_type" "pipeline_record_type" DEFAULT 'buyer' NOT NULL;--> statement-breakpoint

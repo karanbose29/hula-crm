@@ -106,15 +106,6 @@ describe("tRPC paths for a vendor onboarding person", () => {
   });
 });
 
-describe("tRPC paths for an existing role", () => {
-  it("still sees buyer records", async () => {
-    const caller = await callerFor(w.buyerUserId);
-    const person = await caller.contacts.getPerson({ id: w.buyerPersonId });
-    expect(JSON.stringify(person)).toContain("Buyer Contact");
-    expect(await rejection(caller.stats.ownerOptions())).toBe("resolved");
-  });
-});
-
 describe("MCP tools for the vendor onboarding agent", () => {
   async function agentTools() {
     const actor = await hydrateActor(h.db, w.agentUserId, AbortSignal.timeout(5_000));

@@ -4403,7 +4403,7 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'all'"
+          "default": "'buyer'"
         },
         "created_at": {
           "name": "created_at",
@@ -10395,6 +10395,7 @@
       "schema": "public",
       "values": [
         "all",
+        "buyer",
         "vendor"
       ]
     },

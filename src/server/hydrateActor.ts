@@ -23,7 +23,7 @@ export async function hydrateActor(
   if (u === undefined || !u.isActive) return null;
 
   const flags = new Set<PermissionFlagKey>();
-  let recordScope: RecordScope = "all";
+  let recordScope: RecordScope = u.isAdmin ? "all" : "buyer";
   if (!u.isAdmin && u.permissionSetId !== null) {
     const [ps] = await db
       .select({ flags: permissionSets.flags, recordScope: permissionSets.recordScope })
@@ -31,7 +31,7 @@ export async function hydrateActor(
       .where(eq(permissionSets.id, u.permissionSetId))
       .limit(1);
     signal.throwIfAborted();
-    recordScope = ps?.recordScope ?? "all";
+    recordScope = ps?.recordScope ?? "buyer";
     for (const [k, v] of Object.entries(ps?.flags ?? {})) {
       if (v === true) flags.add(k as PermissionFlagKey);
     }

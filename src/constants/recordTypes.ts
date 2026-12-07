@@ -4,7 +4,7 @@ export type RecordType = (typeof RECORD_TYPES)[number];
 export const PIPELINE_RECORD_TYPES = ["buyer", "vendor"] as const;
 export type PipelineRecordType = (typeof PIPELINE_RECORD_TYPES)[number];
 
-export const RECORD_SCOPES = ["all", "vendor"] as const;
+export const RECORD_SCOPES = ["all", "buyer", "vendor"] as const;
 export type RecordScope = (typeof RECORD_SCOPES)[number];
 
 export const STAGE_CLOSE_STATUSES = ["won", "lost"] as const;

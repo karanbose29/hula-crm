@@ -27,7 +27,7 @@ In the container the built file is `dist/seed-vendor-onboarding.mjs`. It creates
 
 ## 3. People
 
-An admin assigns the "Vendor onboarding" permission set to each vendor onboarding team member in user settings. Existing users keep their permission sets and see everything as before.
+Access is by function. An admin assigns the "Vendor onboarding" permission set to each vendor onboarding team member in user settings. Every other non-admin user, including the agent-sales and agent-presales agent users, is on the sales side (`buyer` scope): they see buyer, other and unclassified records, leads and buyer pipelines, and never vendor records. Only admins see both. Make sure nobody who needs both sides is a non-admin.
 
 ## 4. Vendor onboarding agent
 
@@ -37,4 +37,4 @@ An admin assigns the "Vendor onboarding" permission set to each vendor onboardin
 
 ## 5. Classification
 
-Existing companies and contacts are `unclassified` until rules approved by Karan are applied (`hula/scripts/classify_record_types.py`). Unclassified records are hidden from vendor scope and stay visible to everyone else. The unclassified list goes to a person to decide; nothing is guessed.
+Existing companies and contacts are `unclassified` until rules approved by Karan are applied (`hula/scripts/classify_record_types.py`). Unclassified records are hidden from vendor scope and stay visible to sales and admins. The unclassified list goes to a person to decide; nothing is guessed.

@@ -32,7 +32,7 @@ export const permissionSets = pgTable(
     name: text("name").notNull(),
     flags: jsonbFlags("flags").notNull().default(sql`'{}'::jsonb`),
     isDefault: boolean("is_default").notNull().default(false),
-    recordScope: recordScopeEnum("record_scope").notNull().default("all"),
+    recordScope: recordScopeEnum("record_scope").notNull().default("buyer"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

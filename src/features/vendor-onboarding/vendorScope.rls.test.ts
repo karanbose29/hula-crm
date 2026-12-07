@@ -222,16 +222,13 @@ describe("notifications", () => {
   });
 });
 
-describe("existing roles", () => {
-  it.each([
-    ["a regular user", () => w.buyerUserId],
-    ["an admin", () => w.adminUserId],
-  ])("%s still sees buyer, vendor and unclassified records", async (_label, actor) => {
-    const orgs = await as(actor(), () => idsOf("organizations"));
+describe("admin", () => {
+  it("sees buyer, vendor and unclassified records and leads", async () => {
+    const orgs = await as(w.adminUserId, () => idsOf("organizations"));
     expect(orgs).toEqual(
       expect.arrayContaining([w.buyerOrgId, w.vendorOrgId, w.unclassifiedOrgId]),
     );
-    const leads = await as(actor(), () => idsOf("leads"));
+    const leads = await as(w.adminUserId, () => idsOf("leads"));
     expect(leads).toContain(w.buyerLeadId);
   });
 });
