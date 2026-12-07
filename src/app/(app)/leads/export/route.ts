@@ -4,12 +4,13 @@ import { columnsFromKeys, leadRowsToCsv } from "@/features/leads/inbox/exportCsv
 import { leadExportQuery } from "@/features/leads/inbox/exportQuery";
 import { listLeadsForExport } from "@/features/leads/leadRepo";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import type { DealVisibilitySession } from "@/types/session";
 
 export async function GET(req: NextRequest): Promise<Response> {
   const signal = AbortSignal.timeout(15_000);
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return new NextResponse("Unauthorized", { status: 401 });
 
   const parsed = leadExportQuery.safeParse(Object.fromEntries(req.nextUrl.searchParams));

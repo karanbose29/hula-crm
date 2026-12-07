@@ -1,5 +1,6 @@
 import { index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { pipelines } from "./pipelines";
+import { stageCloseStatusEnum } from "./recordTypes";
 
 export const stages = pgTable(
   "stages",
@@ -11,6 +12,7 @@ export const stages = pgTable(
     name: text("name").notNull(),
     order: integer("order").notNull().default(0),
     rottingDays: integer("rotting_days"),
+    closesAs: stageCloseStatusEnum("closes_as"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

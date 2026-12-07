@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { listPermissionSets } from "@/features/identity/permission-sets.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import {
@@ -20,7 +21,7 @@ const V = STRINGS.settings.values;
 export const metadata = { title: STRINGS.settings.permissionSets };
 
 export default async function PermissionSetsPage(): Promise<ReactNode> {
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

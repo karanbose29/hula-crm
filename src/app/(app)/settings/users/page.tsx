@@ -3,6 +3,7 @@ import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { listPermissionSets } from "@/features/identity/permission-sets.service";
 import { listUsers } from "@/features/identity/users.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -11,7 +12,7 @@ import { UsersClient } from "./UsersClient";
 export const metadata = { title: STRINGS.settings.users };
 
 export default async function UsersPage(): Promise<ReactNode> {
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

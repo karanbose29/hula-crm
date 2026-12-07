@@ -44,6 +44,8 @@ export * from "./persons";
 export * from "./pipelines";
 export * from "./prospects";
 export * from "./realtime";
+export * from "./recordAccessLog";
+export * from "./recordTypes";
 export * from "./release";
 export * from "./savedFilters";
 export * from "./stages";

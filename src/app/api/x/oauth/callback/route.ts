@@ -8,6 +8,7 @@ import { xClientFromEnv } from "@/features/x-dms/clientFromEnv";
 import { completeXConnect } from "@/features/x-dms/connect";
 import { enqueueXSyncNow } from "@/features/x-dms/enqueue";
 import { consumeXOAuthIntent } from "@/features/x-dms/oauthIntent";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 const querySchema = z.object({ code: z.string().min(1), state: z.string().min(1) });
@@ -19,7 +20,7 @@ function redirect(status: "ok" | "error"): NextResponse {
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const signal = AbortSignal.timeout(CALLBACK_TIMEOUT_MS);
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.session === null) return NextResponse.redirect(new URL("/login", env.BASE_URL));
 
   const parsed = querySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));

@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { users, visibilityGroups, visibilityLevelEnum } from "./identity";
 import { organizations } from "./organizations";
+import { recordTypeEnum } from "./recordTypes";
 
 const tsvector = customType<{ data: string }>({
   dataType: () => "tsvector",
@@ -37,6 +38,7 @@ export const persons = pgTable(
     emails: jsonb("emails").$type<ContactPoint[]>().notNull().default(sql`'[]'::jsonb`),
     phones: jsonb("phones").$type<ContactPoint[]>().notNull().default(sql`'[]'::jsonb`),
     orgId: uuid("org_id").references(() => organizations.id),
+    recordType: recordTypeEnum("record_type").notNull().default("unclassified"),
     ownerId: uuid("owner_id")
       .notNull()
       .references(() => users.id),

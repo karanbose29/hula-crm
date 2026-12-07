@@ -9,6 +9,7 @@ import { exchangeAndBind, GMAIL_OAUTH_STATE_COOKIE, stateMatches } from "@/featu
 import { enqueueInitialSync } from "@/features/email/syncScheduling";
 import { exchangeTeamMailbox } from "@/features/email/teamMailboxConnect";
 import { consumeTeamMailboxIntent } from "@/features/email/teamMailboxIntent";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 const querySchema = z.object({ code: z.string().min(1), state: z.string().min(1) });
@@ -19,7 +20,7 @@ function redirect(status: "ok" | "error"): NextResponse {
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const signal = AbortSignal.timeout(10_000);
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.session === null) {
     return NextResponse.redirect(new URL("/login", env.BASE_URL));
   }

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import type { Result } from "@/types/result";
 
@@ -14,7 +15,7 @@ export function cachedDetailLoad<T, E>(
   fetch: (ctx: Ctx, actor: Actor, id: string) => Promise<Result<T, E>>,
 ): (id: string) => Promise<Loaded<T>> {
   return cache(async (id: string): Promise<Loaded<T>> => {
-    const ctx = await createContext();
+    const ctx = bindDbActor(await createContext());
     if (ctx.actor === null) {
       return { kind: "unauth" };
     }

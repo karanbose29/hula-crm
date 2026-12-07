@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { STRINGS } from "@/constants/strings";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -10,7 +11,7 @@ import { ImportHistory } from "./ImportHistory";
 export const metadata = { title: STRINGS.settings.importer.title };
 
 export default async function ImportPage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAuth}</p>;
   }

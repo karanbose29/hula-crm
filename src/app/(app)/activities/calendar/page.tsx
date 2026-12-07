@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { STRINGS } from "@/constants/strings";
 import { calendarRange } from "@/features/activities/calendar";
 import { parseCalendarParams, selectWindow } from "@/features/activities/calendarView";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { ActivitiesToggle } from "../ActivitiesToggle";
 import { FilterableCalendar } from "./FilterableCalendar";
@@ -13,7 +14,7 @@ export default async function CalendarPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

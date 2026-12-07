@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { parseChannel } from "@/constants/wsChannels";
+import { runAsDbActor } from "@/db/actorPool";
 import type { Db } from "@/db/client";
 import { importBatches } from "@/db/schema";
 import { loadLiveSessionById } from "@/features/auth/session";
@@ -39,7 +40,7 @@ export async function consumeTicketAndBind(
   return ok({ userId: verified.value.userId, sessionId: verified.value.sessionId });
 }
 
-export async function authorizeSubscribe(
+async function authorizeSubscribeForActor(
   db: Db,
   conn: WsConnection,
   channel: string,
@@ -156,4 +157,15 @@ async function authorizePipeline(
   signal.throwIfAborted();
 
   return rows.rows.length > 0 ? ok(true) : err("denied");
+}
+
+export function authorizeSubscribe(
+  db: Db,
+  conn: WsConnection,
+  channel: string,
+  signal: AbortSignal,
+): Promise<Result<true, "denied">> {
+  return runAsDbActor({ userId: conn.userId, viaClientId: null }, () =>
+    authorizeSubscribeForActor(db, conn, channel, signal),
+  );
 }

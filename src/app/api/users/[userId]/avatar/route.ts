@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { makeStorageClient } from "@/features/files/storage";
 import { resolveAvatarBytes } from "@/features/identity/avatar/avatarServe";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 export async function GET(
@@ -8,7 +9,7 @@ export async function GET(
   ctx: { params: Promise<{ userId: string }> },
 ): Promise<Response> {
   const { userId } = await ctx.params;
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return new Response("Unauthorized", { status: 401 });
 
   const signal = AbortSignal.timeout(10_000);

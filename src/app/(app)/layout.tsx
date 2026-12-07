@@ -31,10 +31,11 @@ import { GlobalShortcuts } from "@/features/shortcuts/GlobalShortcuts";
 import { appearanceSeedScript, parseAppearance } from "@/features/theme/appearance";
 import { isXDmsEnabled } from "@/features/x-dms/settings";
 import { XDmsEnabledProvider } from "@/features/x-dms/XDmsEnabledProvider";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 export default async function AppLayout({ children }: { children: ReactNode }): Promise<ReactNode> {
-  const ctx = await timed("layout.session", () => createContext());
+  const ctx = bindDbActor(await timed("layout.session", () => createContext()));
   if (ctx.actor === null) redirect("/login");
   const jar = await cookies();
   const hasCsrf = jar.get(CSRF_COOKIE) !== undefined;

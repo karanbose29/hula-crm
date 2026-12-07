@@ -3,13 +3,14 @@ import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
 import { listLabels } from "@/features/labels/labelsRepo";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { LabelsClient } from "./LabelsClient";
 
 export const metadata = { title: STRINGS.settings.labels };
 
 export default async function LabelsPage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

@@ -2,13 +2,14 @@ import { redirect } from "next/navigation";
 import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { CreatePipelineButton } from "@/features/pipelines/CreatePipelineButton";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
 export const metadata = { title: STRINGS.nav.pipeline };
 
 export default async function PipelineIndexPage(): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

@@ -5,13 +5,14 @@ import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
 import { settings } from "@/db/schema/system";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { CompanyGeneralClient } from "./CompanyGeneralClient";
 
 export const metadata = { title: STRINGS.settings.companyGeneral };
 
 export default async function CompanyGeneralPage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

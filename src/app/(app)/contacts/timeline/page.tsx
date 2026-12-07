@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 import { PageHeading } from "@/components/shell/PageHeading";
 import { STRINGS } from "@/constants/strings";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { EngagementTimelineClient } from "./EngagementTimelineClient";
 
 export const metadata = { title: STRINGS.contacts.timelineHeading };
 
 export default async function ContactsTimelinePage(): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

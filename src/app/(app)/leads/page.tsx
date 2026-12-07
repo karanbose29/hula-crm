@@ -7,13 +7,14 @@ import { LeadsInbox } from "@/features/leads/LeadsInbox";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { can } from "@/features/permissions/can";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 export const metadata = { title: STRINGS.nav.leads };
 
 export default async function LeadsPage(): Promise<React.ReactNode> {
   await timingRoute("/leads");
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return <main>Unauthorized</main>;
   }

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { db } from "@/db/client";
 import { resolveAttachmentDownload } from "@/features/email/attachmentDownload";
 import { resolveProvider } from "@/features/email/provider/resolveProvider";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 export async function GET(
@@ -9,7 +10,7 @@ export async function GET(
   ctx: { params: Promise<{ attachmentId: string }> },
 ): Promise<Response> {
   const { attachmentId } = await ctx.params;
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return new Response("Unauthorized", { status: 401 });
 
   const signal = AbortSignal.timeout(30_000);

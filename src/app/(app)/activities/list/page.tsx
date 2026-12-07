@@ -4,6 +4,7 @@ import { STRINGS } from "@/constants/strings";
 import { ActivitiesTable } from "@/features/activities/ActivitiesTable";
 import { activitiesDrillDownSeed } from "@/features/activities/drillDownFilter";
 import type { SearchParams } from "@/features/stats/drillDown";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
@@ -14,7 +15,7 @@ export default async function ActivityListPage({
 }: {
   searchParams: Promise<SearchParams>;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

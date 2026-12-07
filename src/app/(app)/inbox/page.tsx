@@ -6,6 +6,7 @@ import { parseFolder } from "@/features/email/inboxFolders";
 import { isMailboxConnected } from "@/features/email/inboxZero";
 import { readMailboxSyncPhase } from "@/features/email/mailboxSyncPhase";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { InboxListClient } from "./InboxListClient";
 
@@ -17,7 +18,7 @@ export default async function InboxPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
   await timingRoute("/inbox");
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

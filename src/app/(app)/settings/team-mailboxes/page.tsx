@@ -5,6 +5,7 @@ import { listAssignableUsers } from "@/features/identity/users.service";
 import { listXAccountsForAdmin } from "@/features/x-dms/accountAdmin";
 import { isXDmsEnabled } from "@/features/x-dms/settings";
 import { XAccountsCard } from "@/features/x-dms/ui/XAccountsCard";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -17,7 +18,7 @@ export default async function TeamMailboxesPage({
   searchParams: Promise<{ x?: string }>;
 }): Promise<React.ReactNode> {
   const { x } = await searchParams;
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor?.type !== "admin") return <p>Administrator access required.</p>;
   const signal = new AbortController().signal;
   const xEnabled = isXDmsEnabled();

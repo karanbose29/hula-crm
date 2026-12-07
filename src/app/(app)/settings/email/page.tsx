@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
 import { listSignatures, listTemplatesForSettings } from "@/features/email/emailAuthoringReads";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -12,7 +13,7 @@ import { TemplatesSettingsClient } from "./TemplatesSettingsClient";
 export const metadata = { title: STRINGS.settings.emailTemplates };
 
 export default async function EmailSettingsPage(): Promise<ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return null;
   const signal = AbortSignal.timeout(15_000);
   const [templates, signatures] = await Promise.all([

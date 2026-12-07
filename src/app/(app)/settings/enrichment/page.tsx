@@ -5,6 +5,7 @@ import { ENRICHMENT_STRINGS } from "@/constants/enrichmentStrings";
 import type { EnrichEntity } from "@/features/enrichment/canonical";
 import { WRITABLE_BUILTIN_TARGETS } from "@/features/enrichment/mappingsRepo";
 import { ENTITY_FIELDS } from "@/features/import/importFields";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { SettingsHeading } from "../SettingsHeading";
@@ -30,7 +31,7 @@ function builtinOptionsFor(entity: EnrichEntity): SelectOption[] {
 }
 
 export default async function EnrichmentSettingsPage(): Promise<ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null || ctx.actor.type !== "admin") {
     return <p className="text-sm text-red-600">{S.adminOnly}</p>;
   }

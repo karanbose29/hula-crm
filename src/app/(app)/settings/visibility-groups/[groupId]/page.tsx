@@ -8,6 +8,7 @@ import {
   listGroupMembers,
   listVisibilityGroups,
 } from "@/features/identity/visibility-groups.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../../SettingsHeading";
 import { SettingsPage } from "../../SettingsSurface";
@@ -21,7 +22,7 @@ export default async function GroupDetailPage({
   params: Promise<{ groupId: string }>;
 }): Promise<ReactNode> {
   const { groupId } = await params;
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

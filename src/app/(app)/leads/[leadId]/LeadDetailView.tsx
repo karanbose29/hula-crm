@@ -7,6 +7,7 @@ import { resolveCustomFieldRefLabelsFor } from "@/features/custom-fields/refLabe
 import { CustomFieldRefLabelsProvider } from "@/features/custom-fields/refLabelsContext";
 import { getLeadById, getLeadRelations } from "@/features/leads/leadRepo";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import type { DealVisibilitySession } from "@/types/session";
 import { LeadWorkspaceClient } from "./LeadWorkspaceClient";
@@ -29,7 +30,7 @@ function toSession(actor: {
 }
 
 export async function loadLead(leadId: string) {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return { kind: "unauth" as const };
   const lead = await getLeadById(db, toSession(ctx.actor), leadId, AbortSignal.timeout(10_000));
   if (lead === null) return { kind: "notfound" as const };

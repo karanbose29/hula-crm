@@ -6,6 +6,7 @@ import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
 import { listDefs } from "@/features/custom-fields/defsRepo";
 import { listHiddenBuiltins } from "@/features/custom-fields/hiddenBuiltinsRepo";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { DataFieldsClient } from "./DataFieldsClient";
 import type { BuiltinRow, FieldRow } from "./types";
@@ -23,7 +24,7 @@ export default async function DataFieldsPage({
   )
     ? (entity as CustomFieldTarget)
     : "deal";
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (
     actor === null ||
     (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.METADATA_MANAGE))

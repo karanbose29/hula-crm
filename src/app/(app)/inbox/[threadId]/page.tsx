@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { STRINGS } from "@/constants/strings";
 import type { RouterOutputs } from "@/lib/trpc-client";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { InboxThreadClient } from "./InboxThreadClient";
@@ -13,7 +14,7 @@ export default async function InboxThreadPage({
   params: Promise<{ threadId: string }>;
 }): Promise<React.ReactNode> {
   const { threadId } = await params;
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

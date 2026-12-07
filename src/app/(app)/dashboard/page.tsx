@@ -5,12 +5,13 @@ import { getPreferencesForActor } from "@/features/identity/preferencesForActor"
 import { can } from "@/features/permissions/can";
 import { loadDashboardConfig } from "@/features/stats/stageNames";
 import { Dashboard } from "@/features/stats/ui/Dashboard";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 export const metadata = { title: STRINGS.dashboard.title };
 
 export default async function DashboardPage(): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return <main>Unauthorized</main>;
   }

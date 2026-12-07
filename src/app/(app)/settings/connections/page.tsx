@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { env } from "@/config/env";
 import { STRINGS } from "@/constants/strings";
 import { resolveMcpEndpoint } from "@/features/oauth/mcpEndpoint";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { SettingsHeading } from "../SettingsHeading";
@@ -14,7 +15,7 @@ const S = STRINGS.settings;
 export const metadata = { title: S.connectedApps };
 
 export default async function ConnectionsPage(): Promise<ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return <p className="text-sm text-red-600">{S.requiresAuth}</p>;
 
   const connections = await createCaller(ctx).oauth.listConnections();

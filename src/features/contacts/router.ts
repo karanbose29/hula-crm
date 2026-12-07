@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RECIPIENT_SEARCH_MAX_EXCLUDE, RECIPIENT_SEARCH_MAX_QUERY } from "@/constants/email";
+import { logVendorRecordView } from "@/features/audit/recordAccessLog";
 import { attachRefLabels } from "@/features/custom-fields/refLabels";
 import { dealsForOrg, dealsForPerson } from "@/features/deal-workspace/participants";
 import { protectedProcedure, router } from "@/server/trpc/trpc";
@@ -23,9 +24,12 @@ import { orgSortInput, personSortInput } from "./schemas";
 export const contactsRouter = router({
   getPerson: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
-    .query(({ ctx, input }) =>
-      unwrap(getPerson(ctx.db, toContactActor(ctx.actor), input.id, AbortSignal.timeout(10_000))),
-    ),
+    .query(async ({ ctx, input }) => {
+      const signal = AbortSignal.timeout(10_000);
+      const person = await unwrap(getPerson(ctx.db, toContactActor(ctx.actor), input.id, signal));
+      await logVendorRecordView(ctx.db, "person", input.id, signal);
+      return person;
+    }),
 
   listPeople: protectedProcedure
     .input(
@@ -74,9 +78,12 @@ export const contactsRouter = router({
 
   getOrg: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
-    .query(({ ctx, input }) =>
-      unwrap(getOrg(ctx.db, toContactActor(ctx.actor), input.id, AbortSignal.timeout(10_000))),
-    ),
+    .query(async ({ ctx, input }) => {
+      const signal = AbortSignal.timeout(10_000);
+      const org = await unwrap(getOrg(ctx.db, toContactActor(ctx.actor), input.id, signal));
+      await logVendorRecordView(ctx.db, "organization", input.id, signal);
+      return org;
+    }),
 
   listPeopleForOrg: protectedProcedure
     .input(z.object({ orgId: z.string().uuid() }))
