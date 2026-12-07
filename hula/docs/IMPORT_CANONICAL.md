@@ -23,7 +23,7 @@ Part of Phase 3. Karan runs every step himself, against the production database 
 ## Steps
 
 1. Take a database backup. A full restore of that backup is the way to undo an import.
-2. Copy the merged export folder, `record_types.csv` and `owners.json` to the server, into a folder only the deploy user can read.
+2. Copy the merged export folder, `record_types.csv` and `owners.json` to the server, into `/opt/hula-crm/import` (root only). On the VPS every command below runs through the `tools` service, which sees that folder read-only as `/import` and connects as the owner role (`DEPLOY_PHASE3.md`, step 11).
 3. Dry run (writes nothing, prints counts, unmapped owners and skipped rows):
 
    `node dist/import-canonical.mjs --dir <folder> --record-types <folder>/record_types.csv --owners <folder>/owners.json --as <admin email>`

@@ -89,3 +89,45 @@ jobs:
       - name: fail when committed files lag the schema or the formatter
         if: steps.diff.outputs.changed == 'true'
         run: exit 1
+
+  deploy-config:
+    if: github.repository == 'karanbose29/hula-crm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: production compose files resolve
+        run: |
+          mkdir -p "$RUNNER_TEMP/root"
+          sed -E 's/^([A-Z0-9_]+)=$/\1=ci-placeholder/' hula/deploy/crm/settings.template > "$RUNNER_TEMP/root/.env"
+          docker network create edge
+          docker volume create vendor-portal_caddy_data
+          HULA_CRM_ROOT="$RUNNER_TEMP/root" APP_TAG=ci hula/deploy/crm/dc config -q
+          HULA_CRM_ROOT="$RUNNER_TEMP/root" APP_TAG=ci hula/deploy/crm/dc --profile ops --profile whatsapp config -q
+          docker compose -f hula/deploy/edge/compose.yaml config -q
+      - name: edge Caddyfile is valid
+        run: |
+          docker run --rm -v "$PWD/hula/deploy/edge/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e PORTAL_DOMAIN=vendors.hulaglobal.com -e CRM_DOMAIN=crm.hulaglobal.com \
+            caddy:2 caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
+      - name: database roles script creates restricted roles and is safe to re-run
+        run: |
+          docker run -d --name rolesdb \
+            -e POSTGRES_USER=hula_owner -e POSTGRES_DB=hula_crm -e POSTGRES_PASSWORD=ci-owner \
+            -e APP_DB_PASSWORD=ci-app -e EVOLUTION_DB_PASSWORD=ci-evolution \
+            -v "$PWD/hula/deploy/crm/initdb:/docker-entrypoint-initdb.d:ro" postgres:16-alpine
+          for i in $(seq 1 60); do
+            docker exec rolesdb pg_isready -h 127.0.0.1 -U hula_owner -d hula_crm >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec rolesdb sh /docker-entrypoint-initdb.d/10-roles.sh
+          test "$(docker exec rolesdb psql -U hula_owner -d hula_crm -tAc "select rolsuper::text || rolbypassrls::text from pg_roles where rolname='hula_app'")" = "falsefalse"
+          docker exec rolesdb psql -U hula_owner -d hula_crm -c "create table ci_probe (id int)"
+          docker exec -e PGPASSWORD=ci-app rolesdb psql -h 127.0.0.1 -U hula_app -d hula_crm -c "insert into ci_probe values (1)" -c "create schema pgboss"
+          if docker exec -e PGPASSWORD=ci-app rolesdb psql -h 127.0.0.1 -U hula_app -d hula_crm -c "alter table ci_probe enable row level security" 2>/dev/null; then
+            echo "hula_app must not own or alter tables"; exit 1
+          fi
+          if docker exec -e PGPASSWORD=ci-evolution rolesdb psql -h 127.0.0.1 -U evolution -d hula_crm -c "select 1" 2>/dev/null; then
+            echo "evolution must not reach the CRM database"; exit 1
+          fi
+          docker exec -e PGPASSWORD=ci-evolution rolesdb psql -h 127.0.0.1 -U evolution -d evolution -c "create table ci_probe (id int)"

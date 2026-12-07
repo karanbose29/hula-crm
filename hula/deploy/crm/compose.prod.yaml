@@ -1,0 +1,134 @@
+# Production overlay for the CRM on the Hula VPS. Always run through hula/deploy/crm/dc, which
+# layers this on the repo's docker-compose.yml with /opt/hula-crm as the project directory.
+# Images come from GitHub Container Registry (built by .github/workflows/image.yml); the
+# server never builds. No service here publishes a port: the shared edge proxy reaches app, ws
+# and garage over the external "edge" network by their hula-crm-* aliases.
+name: hula-crm
+
+x-image: &image ghcr.io/karanbose29/hula-crm:${APP_TAG:?run through hula/deploy/crm/dc or set APP_TAG}
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
+services:
+  caddy:
+    profiles: ["own-proxy"]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hula_owner
+      POSTGRES_DB: hula_crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+      EVOLUTION_DB_PASSWORD: ${EVOLUTION_DB_PASSWORD:?EVOLUTION_DB_PASSWORD is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hula_owner -d hula_crm"]
+    volumes:
+      - ./app/hula/deploy/crm/initdb:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    networks: [default, whatsapp]
+    logging: *logging
+
+  garage:
+    networks:
+      default: {}
+      edge: {aliases: [hula-crm-garage]}
+    logging: *logging
+
+  storagecors:
+    logging: *logging
+
+  migrate:
+    image: *image
+    environment:
+      DATABASE_URL: postgres://hula_owner:${POSTGRES_PASSWORD:?}@postgres:5432/hula_crm
+    logging: *logging
+
+  app:
+    image: *image
+    environment:
+      DATABASE_URL: postgres://hula_app:${APP_DB_PASSWORD:?}@postgres:5432/hula_crm
+      OAUTH_REGISTRATION: ${OAUTH_REGISTRATION:-disabled}
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      default: {}
+      whatsapp: {}
+      edge: {aliases: [hula-crm-app]}
+    logging: *logging
+
+  ws:
+    image: *image
+    environment:
+      DATABASE_URL: postgres://hula_app:${APP_DB_PASSWORD:?}@postgres:5432/hula_crm
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      default: {}
+      edge: {aliases: [hula-crm-ws]}
+    logging: *logging
+
+  worker:
+    image: *image
+    environment:
+      DATABASE_URL: postgres://hula_app:${APP_DB_PASSWORD:?}@postgres:5432/hula_crm
+    security_opt: ["no-new-privileges:true"]
+    networks: [default, whatsapp]
+    logging: *logging
+
+  tools:
+    profiles: ["ops"]
+    image: *image
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://hula_owner:${POSTGRES_PASSWORD:?}@postgres:5432/hula_crm
+    volumes:
+      - ./import:/import:ro
+    networks: [default]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+  evolution:
+    profiles: ["whatsapp"]
+    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:set-EVOLUTION_IMAGE-to-a-pinned-digest}
+    restart: unless-stopped
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?EVOLUTION_API_KEY is required}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgres://evolution:${EVOLUTION_DB_PASSWORD:?}@postgres:5432/evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      WEBHOOK_GLOBAL_ENABLED: "false"
+      WEBHOOK_EVENTS_MESSAGES_UPSERT: "true"
+      WEBHOOK_EVENTS_CALL: "true"
+      WEBHOOK_EVENTS_SEND_MESSAGE: "false"
+      WEBHOOK_EVENTS_MESSAGES_UPDATE: "false"
+      WEBHOOK_EVENTS_CONTACTS_UPSERT: "false"
+      WEBHOOK_EVENTS_PRESENCE_UPDATE: "false"
+      CONFIG_SESSION_PHONE_CLIENT: "Hula CRM"
+      LOG_LEVEL: ERROR,WARN
+      TELEMETRY_ENABLED: "false"
+    volumes: [evolution_instances:/evolution/instances]
+    networks: [whatsapp]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+networks:
+  whatsapp: {}
+  edge:
+    external: true
+    name: edge
+
+volumes:
+  evolution_instances:

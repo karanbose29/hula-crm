@@ -13,7 +13,7 @@ Row-level security does not apply to the table owner or a superuser. The app mus
 
 `DATABASE_URL` for the web app, WS server and workers points at the application role; the migration job uses the owner role. Check after deploy: as the application role, `SELECT current_setting('is_superuser'), rolbypassrls FROM pg_roles WHERE rolname = current_user` must return `off`, `false`.
 
-Until this is done, vendor scope is enforced only by the tRPC and MCP allowlists, not by the database. Do not give anyone the vendor onboarding role before it is done.
+On the Hula VPS this is done by `hula/deploy/crm/initdb/10-roles.sh` and `hula/deploy/crm/compose.prod.yaml` (see `DEPLOY_PHASE3.md`, step 6, for the check). Until it is done, vendor scope is enforced only by the tRPC and MCP allowlists, not by the database. Do not give anyone the vendor onboarding role before it is done.
 
 ## 2. Pipeline and role
 
@@ -23,7 +23,7 @@ Run once after migrations (safe to repeat):
 pnpm db:seed:vendor-onboarding
 ```
 
-In the container the built file is `dist/seed-vendor-onboarding.mjs`. It creates the "Vendor onboarding" pipeline with its eight stages and the "Vendor onboarding" permission set with `record_scope = vendor`, and prints their IDs.
+In the container the built file is `dist/seed-vendor-onboarding.mjs`; on the VPS run it through the `tools` service (`DEPLOY_PHASE3.md`, step 9). It creates the "Vendor onboarding" pipeline with its eight stages and the "Vendor onboarding" permission set with `record_scope = vendor`, and prints their IDs.
 
 ## 3. People
 

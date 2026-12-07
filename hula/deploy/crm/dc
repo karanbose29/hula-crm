@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# docker compose for the CRM: the repo's docker-compose.yml plus compose.prod.yaml, with
+# /opt/hula-crm as the project directory (its .env, and the clone at /opt/hula-crm/app).
+# Usage: hula/deploy/crm/dc ps | logs app | exec postgres psql -U hula_owner hula_crm | ...
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/../../.." && pwd)"
+root="${HULA_CRM_ROOT:-/opt/hula-crm}"
+if [ -z "${APP_TAG:-}" ] && [ -f "$root/state/current" ]; then
+  APP_TAG="$(cat "$root/state/current")"; export APP_TAG
+fi
+exec docker compose --project-directory "$root" --env-file "$root/.env" \
+  -f "$repo/docker-compose.yml" -f "$here/compose.prod.yaml" "$@"
