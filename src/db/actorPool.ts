@@ -46,7 +46,10 @@ export function createActorAwarePool(config: PoolConfig): Pool {
     return client;
   }
 
-  async function queryAsActor(config: QueryConfig | string, values?: unknown[]): Promise<QueryResult> {
+  async function queryAsActor(
+    config: QueryConfig | string,
+    values?: unknown[],
+  ): Promise<QueryResult> {
     const client = await connectAsActor();
     try {
       const result = await client.query(config, values);

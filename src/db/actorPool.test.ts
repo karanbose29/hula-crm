@@ -18,7 +18,12 @@ beforeAll(async () => {
   db = drizzle(pool, { schema });
   const [agent] = await h.db
     .insert(users)
-    .values({ email: "pool-agent@test.com", name: "Agent", actorType: "ai_agent", actorLabel: "agent-presales" })
+    .values({
+      email: "pool-agent@test.com",
+      name: "Agent",
+      actorType: "ai_agent",
+      actorLabel: "agent-presales",
+    })
     .returning();
   const [human] = await h.db
     .insert(users)

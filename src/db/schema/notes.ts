@@ -1,10 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import {
-  currentActorLabelColumn,
-  currentActorTypeColumn,
-  currentViaClientColumn,
-} from "./actors";
+import { currentActorLabelColumn, currentActorTypeColumn, currentViaClientColumn } from "./actors";
 import { users } from "./identity";
 
 export const notes = pgTable(

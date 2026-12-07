@@ -1,3 +1,7 @@
+UPDATE "change_logs" c SET "actor_type" = u."actor_type", "actor_label" = COALESCE(u."actor_label", u."name")
+  FROM "users" u WHERE c."actor_id" = u."id";--> statement-breakpoint
+UPDATE "notes" n SET "actor_type" = u."actor_type", "actor_label" = COALESCE(u."actor_label", u."name")
+  FROM "users" u WHERE n."author_id" = u."id";--> statement-breakpoint
 CREATE FUNCTION "wd_block_agent_deal_close"() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.status IN ('won', 'lost')

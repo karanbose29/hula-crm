@@ -57,8 +57,10 @@ async function failureMessage(work: Promise<unknown>): Promise<string> {
   }
 }
 
-const asAgent = <T>(fn: () => Promise<T>) => runAsDbActor({ userId: agentId, viaClientId: "c" }, fn);
-const asHuman = <T>(fn: () => Promise<T>) => runAsDbActor({ userId: humanId, viaClientId: null }, fn);
+const asAgent = <T>(fn: () => Promise<T>) =>
+  runAsDbActor({ userId: agentId, viaClientId: "c" }, fn);
+const asHuman = <T>(fn: () => Promise<T>) =>
+  runAsDbActor({ userId: humanId, viaClientId: null }, fn);
 
 it("refuses to let an AI agent mark a deal won", async () => {
   const id = await seedOpenDeal();
@@ -82,15 +84,15 @@ it("refuses to let an AI agent create a deal that is already closed", async () =
   expect(
     await failureMessage(
       asAgent(() =>
-      db.insert(deals).values({
-        title: "Closed at birth",
-        status: "won",
-        pipelineId,
-        stageId: stageIds[0]!,
-        ownerId: agentId,
-        visibilityLevel: "all",
-      }),
-    ),
+        db.insert(deals).values({
+          title: "Closed at birth",
+          status: "won",
+          pipelineId,
+          stageId: stageIds[0]!,
+          ownerId: agentId,
+          visibilityLevel: "all",
+        }),
+      ),
     ),
   ).toContain(ERROR_IDS.DEAL_AGENT_CLOSE_FORBIDDEN);
 });

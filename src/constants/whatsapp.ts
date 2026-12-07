@@ -13,7 +13,12 @@ export type WhatsappDirection = (typeof WHATSAPP_DIRECTIONS)[number];
 export const WHATSAPP_SENT_VIA = ["phone", "linked_device", "crm"] as const;
 export type WhatsappSentVia = (typeof WHATSAPP_SENT_VIA)[number];
 
-export const WHATSAPP_ATTRIBUTIONS = ["crm_sender", "device_owner", "claimed", "unidentified"] as const;
+export const WHATSAPP_ATTRIBUTIONS = [
+  "crm_sender",
+  "device_owner",
+  "claimed",
+  "unidentified",
+] as const;
 export type WhatsappAttribution = (typeof WHATSAPP_ATTRIBUTIONS)[number];
 
 export const WHATSAPP_MATCH_STATUSES = ["matched", "ambiguous", "unmatched"] as const;

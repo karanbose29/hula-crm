@@ -7,6 +7,7 @@ import { CSRF_COOKIE, mintCsrfToken, validateCsrf } from "@/features/auth/csrf";
 import { enabledSigninProviders } from "@/features/auth/enabledProviders";
 import { loadLiveSessionByToken, SESSION_COOKIE } from "@/features/auth/session";
 import { signinEntryPath } from "@/features/auth/signinEntry";
+import { resolveTokenSubject } from "@/features/oauth/agentBinding";
 import {
   type AuthorizationRequest,
   authorizationPostQueryInput,
@@ -14,7 +15,6 @@ import {
   authorizationSearchParams,
   issueAuthCode,
 } from "@/features/oauth/authorize";
-import { resolveTokenSubject } from "@/features/oauth/agentBinding";
 import { getClient } from "@/features/oauth/clients";
 
 const consentDecisionInput = z.object({ decision: z.enum(["approve", "deny"]) });

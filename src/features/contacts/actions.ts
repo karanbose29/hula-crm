@@ -5,8 +5,8 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { can } from "@/features/permissions/can";
-import { guardWrite } from "@/server/guardWrite";
 import { bindDbActor } from "@/server/bindDbActor";
+import { guardWrite } from "@/server/guardWrite";
 import { createContext } from "@/server/trpc/context";
 import { loadContactActor, toContactActor } from "./actorAdapters";
 import {

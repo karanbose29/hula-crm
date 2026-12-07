@@ -55,7 +55,12 @@ it("stores an outbound phone message with no known sender as unidentified", asyn
 it("rejects an AI agent message that did not go through the CRM", async () => {
   const [agent] = await h.db
     .insert(users)
-    .values({ email: "agent-wa@test.com", name: "A", actorType: "ai_agent", actorLabel: "agent-sales" })
+    .values({
+      email: "agent-wa@test.com",
+      name: "A",
+      actorType: "ai_agent",
+      actorLabel: "agent-sales",
+    })
     .returning();
   await expect(
     h.db.insert(whatsappEvents).values({

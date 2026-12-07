@@ -10,7 +10,7 @@ This repository is based on [warpdrive](https://github.com/sneg55/warpdrive) (MI
 | `hula/docs/SECURITY_AUDIT.md` | Security and prompt-injection audit of the MCP, OAuth, storage and inbound-data surfaces |
 | `src/db/schema/actors.ts`, `src/db/schema/whatsapp.ts`, `drizzle/0089_actor_functions.sql` | Actor attribution (human / AI agent / system) taken from the users row of the connection's actor, and two-way WhatsApp message and call events |
 | `src/db/actorPool.ts` | Database pool that stamps the signed-in user or OAuth agent onto every connection it hands out |
-| `hula/migrations-draft/0091_agent_close_guard_and_audit_view.sql` | Trigger that stops AI agents from marking deals won or lost, and the actor audit view. Lands as a Drizzle migration after the generated schema migration |
+| `drizzle/0091_agent_close_guard_and_audit_view.sql` | Trigger that stops AI agents from marking deals won or lost, the actor audit view, and actor backfill for existing rows |
 | `hula/scripts/reconcile_crm.py` | Read-only, standard-library-only reconciliation and dedup of Pipedrive (.xlsx) and Bigin (.zip/.csv) exports. Run `python3 -I hula/scripts/test_reconcile_crm.py` for its tests, which use invented data |
 | `hula/docs/DEDUP_REPORT.synthetic-sample.md` | Report format, generated from the synthetic test data |
 | `hula/deploy/docker-compose.prod.yml` | Draft production overlay: no published database or bridge ports, required secrets, Evolution API on a private network |

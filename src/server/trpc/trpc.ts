@@ -12,8 +12,8 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (ctx.actor === null || ctx.session === null) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "E_AUTH_003" });
   }
-  const actor = ctx.actor;
+  const { actor, session } = ctx;
   return runAsDbActor({ userId: actor.id, viaClientId: viaClientFor(actor.id) }, () =>
-    next({ ctx: { ...ctx, actor, session: ctx.session } }),
+    next({ ctx: { ...ctx, actor, session } }),
   );
 });
