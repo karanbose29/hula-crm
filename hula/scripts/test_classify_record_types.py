@@ -17,6 +17,11 @@ def write(path, rows):
         w.writerows(rows)
 
 
+def append(path, rows):
+    existing = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+    write(path, existing + [{**{k: "" for k in existing[0]}, **r} for r in rows])
+
+
 class ClassifyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -118,6 +123,42 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(by_id["o-none"]["record_type"], "buyer")
         self.assertEqual(by_id["p5"]["record_type"], "vendor")
         self.assertEqual(by_id["p5"]["reason"], "rule")
+
+    def add_supplier_at_quiet_company(self):
+        append(self.canonical / "organizations.csv", [{"canonical_id": "o-quiet", "name": "Quiet Mill"}])
+        append(self.canonical / "people.csv", [
+            {"canonical_id": "p6", "full_name": "Mill Supplier", "org_canonical_id": "o-quiet",
+             "bigin_custom_fields": json.dumps({"Contact Type": "Vendor"})},
+            {"canonical_id": "p7", "full_name": "Mill Colleague", "org_canonical_id": "o-quiet",
+             "bigin_custom_fields": "{}"},
+            {"canonical_id": "p8", "full_name": "Brand Supplier", "org_canonical_id": "o-buyer",
+             "bigin_custom_fields": json.dumps({"Contact Type": "Vendor"})},
+        ])
+        self.rules["default"] = "buyer"
+
+    def test_company_follows_its_supplier_contact_when_the_rule_is_on(self):
+        self.add_supplier_at_quiet_company()
+        self.rules["vendor_org_from_supplier_contacts"] = True
+        by_id, unclassified, _ = self.classify()
+        self.assertEqual(by_id["o-quiet"]["record_type"], "vendor")
+        self.assertEqual(by_id["o-quiet"]["reason"], "supplier contact")
+        self.assertEqual(by_id["p7"]["record_type"], "vendor")
+        self.assertEqual(by_id["p7"]["reason"], "inherited from organization")
+
+    def test_supplier_contact_at_a_buyer_company_leaves_the_company_for_a_person(self):
+        self.add_supplier_at_quiet_company()
+        self.rules["vendor_org_from_supplier_contacts"] = True
+        by_id, unclassified, _ = self.classify()
+        self.assertEqual(by_id["o-buyer"]["record_type"], "unclassified")
+        self.assertEqual(by_id["p1"]["record_type"], "buyer")
+        self.assertEqual(by_id["p8"]["record_type"], "vendor")
+        self.assertIn("o-buyer", {u["canonical_id"] for u in unclassified})
+
+    def test_company_ignores_supplier_contacts_when_the_rule_is_off(self):
+        self.add_supplier_at_quiet_company()
+        by_id, _, _ = self.classify()
+        self.assertEqual(by_id["o-quiet"]["record_type"], "buyer")
+        self.assertEqual(by_id["p6"]["record_type"], "vendor")
 
     def test_default_rule_must_be_a_record_type(self):
         self.rules = {"default": "unclassified"}

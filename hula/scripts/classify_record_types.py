@@ -10,7 +10,10 @@ Read-only on its inputs. Two modes:
 Nothing is guessed: a record with signals for both sides stays unclassified
 and is listed for a person to decide. A record with no signal stays
 unclassified too, unless the rules file sets "default" (buyer, vendor or other),
-an explicit decision that applies to every record without a signal.
+an explicit decision that applies to every record without a signal. With
+"vendor_org_from_supplier_contacts": true, a company whose contact has a vendor
+signal gets a vendor signal too (a company with a buyer signal as well becomes
+unclassified for a person to decide).
 """
 import argparse
 import collections
@@ -31,6 +34,7 @@ RULE_KEYS = {
     "buyer_person_custom": dict,
     "vendor_person_custom": dict,
     "default": str,
+    "vendor_org_from_supplier_contacts": bool,
 }
 DEFAULT_TYPES = ("", "buyer", "vendor", "other")
 
@@ -144,12 +148,19 @@ def classify(canonical, rules):
             for name, values in rules[f"{side}_person_custom"].items():
                 if fields.get(name) in values:
                     person_signals[p["canonical_id"]].add(side)
+    before_contacts = {k: set(v) for k, v in org_signals.items()}
+    if rules["vendor_org_from_supplier_contacts"]:
+        for p in people:
+            if p.get("org_canonical_id") and "vendor" in person_signals.get(p["canonical_id"], set()):
+                org_signals[p["org_canonical_id"]].add("vendor")
 
     out, unclassified = [], []
     org_type = {}
     for o in orgs:
         kind, reason = decide(org_signals.get(o["canonical_id"], set()), rules["default"])
-        if reason == "rule":
+        if reason == "rule" and not before_contacts.get(o["canonical_id"]):
+            reason = "supplier contact"
+        if reason in ("rule", "supplier contact"):
             org_type[o["canonical_id"]] = kind
         out.append({"entity": "organization", "canonical_id": o["canonical_id"], "record_type": kind, "reason": reason})
     for p in people:
