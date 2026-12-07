@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
   index,
   jsonb,
@@ -13,6 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { PermissionFlagKey } from "@/constants/permissionFlags";
+import { actorTypeEnum } from "./actors";
 
 export const citext = customType<{ data: string }>({ dataType: () => "citext" });
 
@@ -65,6 +67,8 @@ export const users = pgTable(
       () => visibilityGroups.id,
     ),
     isActive: boolean("is_active").notNull().default(true),
+    actorType: actorTypeEnum("actor_type").notNull().default("human"),
+    actorLabel: text("actor_label"),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     invitedAt: timestamp("invited_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -73,7 +77,10 @@ export const users = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [index("users_permission_set_idx").on(t.permissionSetId)],
+  (t) => [
+    index("users_permission_set_idx").on(t.permissionSetId),
+    check("users_agent_label_ck", sql`${t.actorType} <> 'ai_agent' OR ${t.actorLabel} IS NOT NULL`),
+  ],
 );
 
 export const userIdentities = pgTable(

@@ -14,6 +14,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { DEAL_STATUS } from "@/constants/dealStatus";
+import type { LegacyCurrencyValue } from "@/types/legacyCurrency";
+import { currentActorIdColumn, currentActorLabelColumn, currentActorTypeColumn } from "./actors";
 import { users, visibilityGroups, visibilityLevelEnum } from "./identity";
 import { lostReasons } from "./lostReasons";
 import { pipelines } from "./pipelines";
@@ -57,6 +59,10 @@ export const deals = pgTable(
     nextActivityAt: timestamp("next_activity_at", { withTimezone: true }),
     stageEnteredAt: timestamp("stage_entered_at", { withTimezone: true }).notNull().defaultNow(),
     customFields: jsonb("custom_fields").notNull().default(sql`'{}'::jsonb`),
+    legacyCurrencyValue: jsonb("legacy_currency_value").$type<LegacyCurrencyValue>(),
+    createdByActorType: currentActorTypeColumn("created_by_actor_type"),
+    createdByActorId: currentActorIdColumn("created_by_actor_id").references(() => users.id),
+    createdByActorLabel: currentActorLabelColumn("created_by_actor_label"),
     searchTsv: tsvector("search_tsv")
       .notNull()
       .generatedAlwaysAs(sql`to_tsvector('simple', coalesce(title, ''))`),
@@ -75,6 +81,10 @@ export const deals = pgTable(
       name: "deals_stage_pipeline_fk",
     }),
     check("deals_group_ck", sql`visibility_level <> 'group' OR visibility_group_id IS NOT NULL`),
+    check(
+      "deals_legacy_currency_value_ck",
+      sql`${t.legacyCurrencyValue} IS NULL OR (jsonb_typeof(${t.legacyCurrencyValue}) = 'object' AND ${t.legacyCurrencyValue} ?& array['amount', 'currency', 'fx_rate_to_usd', 'fx_rate_date', 'fx_source'])`,
+    ),
     index("deals_board_col_idx")
       .on(t.pipelineId, t.stageId, t.status)
       .where(sql`deleted_at is null`),
