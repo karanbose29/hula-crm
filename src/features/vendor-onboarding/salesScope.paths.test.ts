@@ -10,7 +10,12 @@ import { makeTestDb, type TestDb } from "@/test/db";
 import { makeRlsProbe, type RlsProbe } from "@/test/rlsProbe";
 import { seedVendorWorld, type VendorWorld } from "./fixtures.test-helpers";
 
-const VENDOR_NAMES = ["Factory One", "Factory Contact", "Factory One onboarding", "Vendor onboarding"];
+const VENDOR_NAMES = [
+  "Factory One",
+  "Factory Contact",
+  "Factory One onboarding",
+  "Vendor onboarding",
+];
 
 let h: TestDb;
 let probe: RlsProbe;
@@ -61,9 +66,7 @@ describe("tRPC paths for a sales person", () => {
     expectNoVendorData(await caller.search.query({ q: "Factory" }));
     expectNoVendorData(await caller.deal.list({}).catch(() => []));
     expectNoVendorData(await caller.pipeline.list().catch(() => []));
-    expectNoVendorData(
-      await caller.deal.board({ pipelineId: w.vendorPipelineId }).catch(() => []),
-    );
+    expectNoVendorData(await caller.deal.board({ pipelineId: w.vendorPipelineId }).catch(() => []));
   });
 
   it("keeps buyer records, leads and reports", async () => {
