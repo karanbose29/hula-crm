@@ -14,6 +14,7 @@ import {
   authorizationSearchParams,
   issueAuthCode,
 } from "@/features/oauth/authorize";
+import { resolveTokenSubject } from "@/features/oauth/agentBinding";
 import { getClient } from "@/features/oauth/clients";
 
 const consentDecisionInput = z.object({ decision: z.enum(["approve", "deny"]) });
@@ -122,11 +123,20 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
   }
 
+  const subject = await resolveTokenSubject(db, authorization.client_id, userId, signal);
+  if (!subject.ok) {
+    return clientRedirect(authorization.redirect_uri, {
+      error: "access_denied",
+      state: authorization.state,
+    });
+  }
+
   const code = await issueAuthCode(
     db,
     {
       clientId: authorization.client_id,
-      userId,
+      userId: subject.value.userId,
+      approvedByUserId: subject.value.approvedByUserId,
       redirectUri: authorization.redirect_uri,
       codeChallenge: authorization.code_challenge,
     },

@@ -26,6 +26,7 @@ export const oauthAuthCodes = pgTable(
       .notNull()
       .references(() => oauthClients.id, { onDelete: "cascade" }),
     userId: uuid("user_id").notNull(),
+    approvedByUserId: uuid("approved_by_user_id").references(() => users.id),
     redirectUri: text("redirect_uri").notNull(),
     codeChallenge: text("code_challenge").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -62,6 +63,7 @@ export const oauthRefreshTokens = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
     rotatedTo: text("rotated_to"),
+    approvedByUserId: uuid("approved_by_user_id").references(() => users.id),
   },
   (table) => [index("oauth_refresh_tokens_user_idx").on(table.userId)],
 );
