@@ -52,7 +52,12 @@ export class PlanState {
     return this.sides.get(`${entity}:${cid}`) ?? null;
   }
 
-  custom(target: "organization" | "person" | "deal", values: CustomValues, name: string, value: unknown): void {
+  custom(
+    target: "organization" | "person" | "deal",
+    values: CustomValues,
+    name: string,
+    value: unknown,
+  ): void {
     const text = typeof value === "string" ? value.trim() : value == null ? "" : String(value);
     if (text === "") return;
     this.customNames[target].add(name);

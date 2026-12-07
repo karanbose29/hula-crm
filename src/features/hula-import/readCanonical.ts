@@ -60,7 +60,10 @@ export async function readCanonical(
   signal: AbortSignal,
 ): Promise<Result<CanonicalData, AppError>> {
   const tables: Partial<Record<keyof typeof CANONICAL_FILES, Row[]>> = {};
-  for (const [key, name] of Object.entries(CANONICAL_FILES) as [keyof typeof CANONICAL_FILES, string][]) {
+  for (const [key, name] of Object.entries(CANONICAL_FILES) as [
+    keyof typeof CANONICAL_FILES,
+    string,
+  ][]) {
     const rows = await readRows(path.join(input.dir, name), signal);
     if (!rows.ok) return rows;
     tables[key] = rows.value;
@@ -74,7 +77,11 @@ export async function readCanonical(
     const parsed = ownersSchema.safeParse(jsonValue(text.value));
     if (!parsed.success) {
       return err(
-        new AppError(ERROR_IDS.IMPORT_CANONICAL_PLAN_INVALID, "owners file must map names to emails", {}),
+        new AppError(
+          ERROR_IDS.IMPORT_CANONICAL_PLAN_INVALID,
+          "owners file must map names to emails",
+          {},
+        ),
       );
     }
     owners = parsed.data;

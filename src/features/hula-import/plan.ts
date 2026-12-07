@@ -20,7 +20,10 @@ function sidesOf(rows: CanonicalData["recordTypes"], report: PlanReport): Map<st
   return sides;
 }
 
-export function buildPlan(data: CanonicalData, ctx: PlanContext): { plan: ImportPlan; report: PlanReport } {
+export function buildPlan(
+  data: CanonicalData,
+  ctx: PlanContext,
+): { plan: ImportPlan; report: PlanReport } {
   const report: PlanReport = { issues: [], unmappedOwners: {}, skipped: {} };
   const state = new PlanState(ctx, report, sidesOf(data.recordTypes, report));
   const organizations = planOrganizations(state, data.organizations);

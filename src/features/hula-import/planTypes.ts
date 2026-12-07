@@ -2,9 +2,20 @@ import type { LegacyCurrencyValue } from "@/types/legacyCurrency";
 
 export const IMPORT_SOURCE_KEY = "hula_canonical";
 export const VENDOR_IMPORT_PIPELINE = "Vendor (Bigin import)";
-export const UNNAMED = { organization: "Unnamed organization", person: "Unnamed contact", deal: "Untitled deal" } as const;
+export const UNNAMED = {
+  organization: "Unnamed organization",
+  person: "Unnamed contact",
+  deal: "Untitled deal",
+} as const;
 
-export const ENTITY_KEYS = ["organization", "person", "deal", "note", "activity", "stage_history"] as const;
+export const ENTITY_KEYS = [
+  "organization",
+  "person",
+  "deal",
+  "note",
+  "activity",
+  "stage_history",
+] as const;
 export type EntityKey = (typeof ENTITY_KEYS)[number];
 export type SideType = "buyer" | "vendor" | "other" | "unclassified";
 export type CustomValues = Record<string, string>;

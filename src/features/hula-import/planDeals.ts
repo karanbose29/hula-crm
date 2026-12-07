@@ -1,4 +1,4 @@
-import { parseDateOnly, parseTimestamp, jsonRecord, splitList, textOrNull } from "./parseValues";
+import { jsonRecord, parseDateOnly, parseTimestamp, splitList, textOrNull } from "./parseValues";
 import type { PlanState } from "./planShared";
 import {
   type CustomValues,
@@ -16,7 +16,8 @@ const LEGACY_KEYS = ["amount", "currency", "fx_rate_to_usd", "fx_rate_date", "fx
 function statusOf(r: Row): { status: PlannedDeal["status"]; recoveredWon: boolean } {
   const raw = (r.status ?? "").toLowerCase();
   const status = raw === "won" || raw === "lost" ? raw : "open";
-  if (status === "open" && (r.pd_status ?? "").toLowerCase() === "won") return { status: "won", recoveredWon: true };
+  if (status === "open" && (r.pd_status ?? "").toLowerCase() === "won")
+    return { status: "won", recoveredWon: true };
   return { status, recoveredWon: false };
 }
 
@@ -26,11 +27,20 @@ function legacyOf(r: Row, vendor: boolean): PlannedDeal["legacyCurrencyValue"] {
   const amount = textOrNull(r.amount_source);
   if (!vendor || amount === null) return null;
   const currency = textOrNull(r.currency_source) ?? "USD";
-  return { amount, currency, fx_rate_to_usd: currency === "USD" ? "1" : null, fx_rate_date: null, fx_source: "bigin_import" };
+  return {
+    amount,
+    currency,
+    fx_rate_to_usd: currency === "USD" ? "1" : null,
+    fx_rate_date: null,
+    fx_source: "bigin_import",
+  };
 }
 
 function checkVendorLinks(state: PlanState, r: Row): void {
-  for (const [entity, cid] of [["organization", r.org_canonical_id], ["person", r.person_canonical_id]] as const) {
+  for (const [entity, cid] of [
+    ["organization", r.org_canonical_id],
+    ["person", r.person_canonical_id],
+  ] as const) {
     const key = (cid ?? "").trim();
     if (key !== "" && state.side(entity, key) !== "vendor") {
       state.issue(`vendor deal ${r.canonical_id ?? ""} links a ${entity} that is not vendor`);
@@ -38,7 +48,10 @@ function checkVendorLinks(state: PlanState, r: Row): void {
   }
 }
 
-export function planDeals(state: PlanState, rows: Row[]): { deals: PlannedDeal[]; pipelines: PlannedPipeline[] } {
+export function planDeals(
+  state: PlanState,
+  rows: Row[],
+): { deals: PlannedDeal[]; pipelines: PlannedPipeline[] } {
   const deals: PlannedDeal[] = [];
   const pipelines = new Map<string, PlannedPipeline>();
   for (const r of rows) {
@@ -65,7 +78,14 @@ export function planDeals(state: PlanState, rows: Row[]): { deals: PlannedDeal[]
     if (recoveredWon) labels.push("recovered-won");
     if (textOrNull(r.amount_review) !== null) labels.push("amount-review");
     const customFields: CustomValues = {};
-    for (const [field, column] of [["Sub-pipeline", "sub_pipeline"], ["Region", "region"], ["Course type", "course_type"], ["Deal year", "deal_year"], ["Product type", "product_type"], ["Description", "description"]] as const) {
+    for (const [field, column] of [
+      ["Sub-pipeline", "sub_pipeline"],
+      ["Region", "region"],
+      ["Course type", "course_type"],
+      ["Deal year", "deal_year"],
+      ["Product type", "product_type"],
+      ["Description", "description"],
+    ] as const) {
       state.custom("deal", customFields, field, r[column]);
     }
     const personId = state.link("person", r.person_canonical_id);
