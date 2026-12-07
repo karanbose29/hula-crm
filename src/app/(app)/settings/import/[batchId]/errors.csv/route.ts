@@ -6,6 +6,7 @@ import { importBatches } from "@/db/schema";
 import { buildErrorCsv } from "@/features/import/errorReport";
 import { loadErrorReportRows } from "@/features/import/errorReportRows";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 
 const routeParams = z.object({ batchId: z.string().uuid() });
@@ -17,7 +18,7 @@ export async function GET(
   const parsed = routeParams.safeParse(await params);
   if (!parsed.success) return new NextResponse("Bad request", { status: 400 });
   const { batchId } = parsed.data;
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return new NextResponse("Unauthorized", { status: 401 });
   if (!can(actor, "data.import")) return new NextResponse("Forbidden", { status: 403 });
 

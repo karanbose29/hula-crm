@@ -12,6 +12,7 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { can } from "@/features/permissions/can";
 import type { VisiblePersonOrOrg } from "@/features/permissions/types";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { PersonDetailClient } from "./PersonDetailClient";
 
 export const loadPerson = cachedDetailLoad((ctx, actor, personId) =>
@@ -24,6 +25,7 @@ export async function PersonDetailView({
   personId: string;
 }): Promise<React.ReactNode> {
   const loaded = await loadPerson(personId);
+  if (loaded.kind === "ok") bindDbActor(loaded);
   if (loaded.kind === "unauth") {
     redirect("/login");
   }

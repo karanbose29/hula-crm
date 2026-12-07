@@ -4,13 +4,14 @@ import { db } from "@/db/client";
 import { listDefs } from "@/features/custom-fields/defsRepo";
 import { listHiddenBuiltins } from "@/features/custom-fields/hiddenBuiltinsRepo";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { ImportWizard } from "../ImportWizard";
 
 export const metadata = { title: STRINGS.settings.importer.title };
 
 export default async function NewImportPage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAuth}</p>;
   }

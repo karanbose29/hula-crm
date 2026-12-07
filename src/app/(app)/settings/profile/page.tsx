@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { users } from "@/db/schema/identity";
 import { interfacePrefsFromUi } from "@/features/identity/interfacePrefs";
 import { getPreferencesForActor } from "@/features/identity/preferencesForActor";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -16,7 +17,7 @@ import { ProfileClient } from "./ProfileClient";
 export const metadata = { title: STRINGS.settings.profile };
 
 export default async function ProfilePage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null)
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAuth}</p>;
 

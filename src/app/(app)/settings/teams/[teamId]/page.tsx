@@ -5,6 +5,7 @@ import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { listTeamMembers, listTeams } from "@/features/identity/teams.service";
 import { listAssignableUsers } from "@/features/identity/users.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../../SettingsHeading";
 import { SettingsPage } from "../../SettingsSurface";
@@ -18,7 +19,7 @@ export default async function TeamDetailPage({
   params: Promise<{ teamId: string }>;
 }): Promise<ReactNode> {
   const { teamId } = await params;
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

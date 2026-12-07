@@ -8,13 +8,14 @@ import { QuickAddContact } from "@/features/contacts/QuickAddContact";
 import { listDefs } from "@/features/custom-fields/defsRepo";
 import { getPreferencesForActor } from "@/features/identity/preferencesForActor";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
 export const metadata = { title: STRINGS.contacts.orgsHeading };
 
 export default async function OrgsListPage(): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }
@@ -36,7 +37,7 @@ export default async function OrgsListPage(): Promise<React.ReactNode> {
 }
 
 async function OrgsSection({ actorId }: { actorId: string }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   const caller = createCaller(ctx);
   const [{ rows, total, refLabels }, prefs, customFieldDefs, baseCurrency] = await Promise.all([
     caller.contacts.listOrgs({ offset: 0, limit: 50 }),

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { PermissionFlagKey } from "@/constants/permissionFlags";
+import type { RecordScope } from "@/constants/recordTypes";
 import type { Db } from "@/db/client";
 import { permissionSets, teamMembers, teams, users, visibilityGroupMembers } from "@/db/schema";
 import type { PermSetUser } from "@/features/permissions/effective";
@@ -8,6 +9,7 @@ export interface HydratedActor extends PermSetUser {
   name: string;
   email: string;
   avatarUrl: string | null;
+  recordScope?: RecordScope;
 }
 
 export async function hydrateActor(
@@ -21,13 +23,15 @@ export async function hydrateActor(
   if (u === undefined || !u.isActive) return null;
 
   const flags = new Set<PermissionFlagKey>();
+  let recordScope: RecordScope = "all";
   if (!u.isAdmin && u.permissionSetId !== null) {
     const [ps] = await db
-      .select({ flags: permissionSets.flags })
+      .select({ flags: permissionSets.flags, recordScope: permissionSets.recordScope })
       .from(permissionSets)
       .where(eq(permissionSets.id, u.permissionSetId))
       .limit(1);
     signal.throwIfAborted();
+    recordScope = ps?.recordScope ?? "all";
     for (const [k, v] of Object.entries(ps?.flags ?? {})) {
       if (v === true) flags.add(k as PermissionFlagKey);
     }
@@ -57,6 +61,7 @@ export async function hydrateActor(
     name: u.name,
     email: u.email,
     avatarUrl: u.avatarUrl,
+    recordScope,
     flags,
     groupIds: new Set(groupRows.map((r) => r.groupId)),
     managedUserIds,

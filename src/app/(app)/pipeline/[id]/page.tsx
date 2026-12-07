@@ -12,11 +12,12 @@ import { resolveVisiblePipeline } from "@/features/navigation/resolvePipeline";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { canManagePipelines } from "@/features/pipelines/canManagePipelines";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
 const load = cache(async () => {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return { kind: "unauth" as const };
   }
@@ -42,7 +43,7 @@ export default async function PipelineBoardPage({
 }): Promise<React.ReactNode> {
   await timingRoute("/pipeline/[id]");
   const { id } = await params;
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return <main>Unauthorized</main>;
   }

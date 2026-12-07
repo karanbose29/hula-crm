@@ -6,11 +6,12 @@ import { loadDealListPageData } from "@/features/deals/dealListPageData";
 import { entityTitle } from "@/features/navigation/pageTitle";
 import { resolveVisiblePipeline } from "@/features/navigation/resolvePipeline";
 import { canManagePipelines } from "@/features/pipelines/canManagePipelines";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
 const load = cache(async () => {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return { kind: "unauth" as const };
   }

@@ -6,6 +6,7 @@ import { goals } from "@/db/schema/goals";
 import { listAssignableUsers } from "@/features/identity/users.service";
 import { can } from "@/features/permissions/can";
 import { visiblePipelineOptions } from "@/features/stats/visiblePipelines";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -14,7 +15,7 @@ import { GoalsClient } from "./GoalsClient";
 export const metadata = { title: SETTINGS_STRINGS.goals };
 
 export default async function GoalsSettingsPage(): Promise<ReactNode> {
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || !can(actor, "goals.manage")) {
     return <p className="text-sm text-red-600">{SETTINGS_STRINGS.requiresAdmin}</p>;
   }

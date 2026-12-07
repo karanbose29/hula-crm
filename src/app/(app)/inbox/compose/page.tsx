@@ -3,6 +3,7 @@ import { z } from "zod";
 import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
 import { listActorMailboxes } from "@/features/email/actorMailboxes";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { ComposePageClient } from "./ComposePageClient";
 
@@ -13,7 +14,7 @@ export default async function ComposePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

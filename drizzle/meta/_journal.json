@@ -645,6 +645,20 @@
       "when": 1796622691973,
       "tag": "0091_agent_close_guard_and_audit_view",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796625638374,
+      "tag": "0092_hula_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796637908727,
+      "tag": "0093_vendor_scope",
+      "breakpoints": true
     }
   ]
 }

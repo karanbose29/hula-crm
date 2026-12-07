@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { CreatePipelineButton } from "@/features/pipelines/CreatePipelineButton";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { SettingsCard, SettingsCardBody, SettingsCardHeader } from "../../SettingsSurface";
@@ -10,7 +11,7 @@ import { SettingsCard, SettingsCardBody, SettingsCardHeader } from "../../Settin
 export const metadata = { title: STRINGS.settings.pipelines };
 
 export default async function PipelinesSettingsPage(): Promise<ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   const { actor } = ctx;
   if (
     actor === null ||

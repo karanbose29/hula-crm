@@ -1,5 +1,6 @@
 import { STRINGS } from "@/constants/strings";
 import { EditPipelineClient } from "@/features/pipelines/EditPipelineClient";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 
@@ -11,7 +12,7 @@ export default async function EditPipelinePage({
   params: Promise<{ id: string }>;
 }): Promise<React.ReactNode> {
   const { id } = await params;
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     return <main>Unauthorized</main>;
   }

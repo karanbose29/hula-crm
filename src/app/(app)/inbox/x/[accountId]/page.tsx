@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { STRINGS } from "@/constants/strings";
 import { parseXListView } from "@/features/x-dms/ui/xRoutes";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { XListClient } from "./XListClient";
@@ -15,7 +16,7 @@ export default async function XAccountInboxPage({
   params: Promise<{ accountId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) redirect("/login");
   const { accountId } = await params;
   if (!z.uuid().safeParse(accountId).success) notFound();

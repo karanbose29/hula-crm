@@ -3,6 +3,7 @@ import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { STRINGS } from "@/constants/strings";
 import { listTeams } from "@/features/identity/teams.service";
 import { listAssignableUsers, listUsers } from "@/features/identity/users.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -12,7 +13,7 @@ import { TeamsTable } from "./TeamsTable";
 export const metadata = { title: STRINGS.settings.teams };
 
 export default async function TeamsPage(): Promise<ReactNode> {
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null || (actor.type !== "admin" && !actor.flags.has(PERMISSION_FLAGS.MANAGE))) {
     return <p className="text-sm text-red-600">{STRINGS.settings.requiresAdmin}</p>;
   }

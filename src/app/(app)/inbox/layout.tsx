@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type React from "react";
 import { db } from "@/db/client";
 import { listActorMailboxes } from "@/features/email/actorMailboxes";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { InboxShell } from "./InboxShell";
 
@@ -10,7 +11,7 @@ export default async function InboxLayout({
 }: {
   children: React.ReactNode;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) {
     redirect("/login");
   }

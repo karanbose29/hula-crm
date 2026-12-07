@@ -15,6 +15,7 @@ import { cachedDetailLoad } from "@/features/navigation/cachedDetailLoad";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { can } from "@/features/permissions/can";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
+import { bindDbActor } from "@/server/bindDbActor";
 import { DealWorkspaceClient } from "./DealWorkspaceClient";
 
 export const loadDeal = cachedDetailLoad((ctx, actor, dealId) =>
@@ -24,6 +25,7 @@ export const loadDeal = cachedDetailLoad((ctx, actor, dealId) =>
 export async function DealDetailView({ dealId }: { dealId: string }): Promise<React.ReactNode> {
   await timingRoute("/deals/[dealId]");
   const loaded = await loadDeal(dealId);
+  if (loaded.kind === "ok") bindDbActor(loaded);
   if (loaded.kind === "unauth") {
     redirect("/login");
   }

@@ -51,6 +51,12 @@ export function getToolActor(getCtx: GetCtx): Result<HydratedActor, AppError> {
   return err(new AppError(ERROR_IDS.OAUTH_TOKEN_REVOKED, "MCP actor is unavailable", {}));
 }
 
+const toolAllowlists = new WeakMap<McpServer, ReadonlySet<string>>();
+
+export function restrictMcpTools(server: McpServer, allowed: ReadonlySet<string>): void {
+  toolAllowlists.set(server, allowed);
+}
+
 export function registerTool<S extends z.ZodObject>(
   server: McpServer,
   registry: ToolRegistry,
@@ -61,6 +67,8 @@ export function registerTool<S extends z.ZodObject>(
     run: (input: z.output<S>, signal: AbortSignal) => Promise<CallToolResult>;
   },
 ): void {
+  const allowed = toolAllowlists.get(server);
+  if (allowed !== undefined && !allowed.has(definition.name)) return;
   const invoke: Invoke = async (raw, signal) => {
     const parsed = definition.inputSchema.safeParse(raw);
     if (!parsed.success) return toolError(parsed.error);

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { env } from "@/config/env";
 import { db } from "@/db/client";
 import { getActorMailboxStatus } from "@/features/email/mailboxOwnership";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsHeading } from "../SettingsHeading";
 import { SettingsPage } from "../SettingsSurface";
@@ -11,7 +12,7 @@ import { EMAIL_SYNC_STRINGS } from "./strings";
 export const metadata = { title: EMAIL_SYNC_STRINGS.title };
 
 export default async function EmailSyncPage(): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null)
     return <p className="text-sm text-red-600">{EMAIL_SYNC_STRINGS.requiresAuth}</p>;
 

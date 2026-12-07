@@ -4,6 +4,7 @@ import { z } from "zod";
 import { STRINGS } from "@/constants/strings";
 import type { XConversationDetail } from "@/features/x-dms/reads";
 import { parseXListView } from "@/features/x-dms/ui/xRoutes";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createCaller } from "@/server/trpc/root";
 import { XConversationClient } from "./XConversationClient";
@@ -30,7 +31,7 @@ export default async function XConversationPage({
   params: Promise<{ accountId: string; conversationId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) redirect("/login");
   const parsed = routeParams.safeParse(await params);
   if (!parsed.success) notFound();

@@ -55,7 +55,10 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
     name: "Admin",
     isAdmin: true,
   });
-  const vendorStages = await db.select().from(s.stages).where(eq(s.stages.pipelineId, seed.pipelineId));
+  const vendorStages = await db
+    .select()
+    .from(s.stages)
+    .where(eq(s.stages.pipelineId, seed.pipelineId));
   const vendorStageIds: Record<string, string> = {};
   for (const stage of vendorStages) vendorStageIds[stage.name] = stage.id;
 
@@ -64,12 +67,21 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
   const owner = { ownerId: buyerUser.id, visibilityLevel: "all" as const };
 
   const buyerOrg = first(
-    await db.insert(s.organizations).values({ name: "Buyer Brand", recordType: "buyer", ...owner }).returning(),
+    await db
+      .insert(s.organizations)
+      .values({ name: "Buyer Brand", recordType: "buyer", ...owner })
+      .returning(),
   );
   const buyerPerson = first(
     await db
       .insert(s.persons)
-      .values({ name: "Buyer Contact", recordType: "buyer", orgId: buyerOrg.id, primaryEmail: "buyer@brand.example.test", ...owner })
+      .values({
+        name: "Buyer Contact",
+        recordType: "buyer",
+        orgId: buyerOrg.id,
+        primaryEmail: "buyer@brand.example.test",
+        ...owner,
+      })
       .returning(),
   );
   const buyerDeal = first(
@@ -87,12 +99,21 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
       .returning(),
   );
   const vendorOrg = first(
-    await db.insert(s.organizations).values({ name: "Factory One", recordType: "vendor", ...owner }).returning(),
+    await db
+      .insert(s.organizations)
+      .values({ name: "Factory One", recordType: "vendor", ...owner })
+      .returning(),
   );
   const vendorPerson = first(
     await db
       .insert(s.persons)
-      .values({ name: "Factory Contact", recordType: "vendor", orgId: vendorOrg.id, primaryEmail: "owner@factory.example.test", ...owner })
+      .values({
+        name: "Factory Contact",
+        recordType: "vendor",
+        orgId: vendorOrg.id,
+        primaryEmail: "owner@factory.example.test",
+        ...owner,
+      })
       .returning(),
   );
   const vendorDeal = first(
@@ -109,7 +130,10 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
       .returning(),
   );
   const unclassifiedOrg = first(
-    await db.insert(s.organizations).values({ name: "Unknown Co", ...owner }).returning(),
+    await db
+      .insert(s.organizations)
+      .values({ name: "Unknown Co", ...owner })
+      .returning(),
   );
   const type = first(
     await db.insert(s.activityTypes).values({ key: "call-test", name: "Call" }).returning(),
@@ -121,8 +145,12 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
     ownerId: buyerUser.id,
     assigneeId: buyerUser.id,
   });
-  const buyerActivity = first(await db.insert(s.activities).values(activity(buyerDeal.id)).returning());
-  const vendorActivity = first(await db.insert(s.activities).values(activity(vendorDeal.id)).returning());
+  const buyerActivity = first(
+    await db.insert(s.activities).values(activity(buyerDeal.id)).returning(),
+  );
+  const vendorActivity = first(
+    await db.insert(s.activities).values(activity(vendorDeal.id)).returning(),
+  );
   const note = (entityType: string, entityId: string) => ({
     entityType,
     entityId,
@@ -130,9 +158,14 @@ export async function seedVendorWorld(h: TestDb): Promise<VendorWorld> {
     authorId: buyerUser.id,
   });
   const buyerNote = first(await db.insert(s.notes).values(note("deal", buyerDeal.id)).returning());
-  const vendorNote = first(await db.insert(s.notes).values(note("deal", vendorDeal.id)).returning());
+  const vendorNote = first(
+    await db.insert(s.notes).values(note("deal", vendorDeal.id)).returning(),
+  );
   const buyerLead = first(
-    await db.insert(s.leads).values({ title: "Buyer lead", personId: buyerPerson.id, ...owner }).returning(),
+    await db
+      .insert(s.leads)
+      .values({ title: "Buyer lead", personId: buyerPerson.id, ...owner })
+      .returning(),
   );
 
   return {

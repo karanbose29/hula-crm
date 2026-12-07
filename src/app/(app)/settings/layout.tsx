@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PERMISSION_FLAGS } from "@/constants/permissionFlags";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { SettingsNav } from "./SettingsNav";
 
@@ -9,7 +10,7 @@ export default async function SettingsLayout({
 }: {
   children: ReactNode;
 }): Promise<ReactNode> {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   const isAdmin = actor !== null && actor.type === "admin";
   const canManageCompany =
     actor !== null && (actor.type === "admin" || actor.flags.has(PERMISSION_FLAGS.MANAGE));

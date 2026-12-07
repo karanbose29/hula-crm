@@ -46,10 +46,16 @@ describe.each([
 ])("as the %s", (_label, actor) => {
   it("gets not found for a buyer organization, person, deal, activity, note and lead by id", async () => {
     const found = await as(actor(), async () => ({
-      org: await probe.db.select().from(s.organizations).where(eq(s.organizations.id, w.buyerOrgId)),
+      org: await probe.db
+        .select()
+        .from(s.organizations)
+        .where(eq(s.organizations.id, w.buyerOrgId)),
       person: await probe.db.select().from(s.persons).where(eq(s.persons.id, w.buyerPersonId)),
       deal: await probe.db.select().from(s.deals).where(eq(s.deals.id, w.buyerDealId)),
-      activity: await probe.db.select().from(s.activities).where(eq(s.activities.id, w.buyerActivityId)),
+      activity: await probe.db
+        .select()
+        .from(s.activities)
+        .where(eq(s.activities.id, w.buyerActivityId)),
       note: await probe.db.select().from(s.notes).where(eq(s.notes.id, w.buyerNoteId)),
       lead: await probe.db.select().from(s.leads).where(eq(s.leads.id, w.buyerLeadId)),
     }));
@@ -130,7 +136,12 @@ describe("vendor workflow", () => {
         .returning();
       const [person] = await probe.db
         .insert(s.persons)
-        .values({ name: "Factory Two Owner", orgId: org!.id, ownerId: w.vendorUserId, visibilityLevel: "all" })
+        .values({
+          name: "Factory Two Owner",
+          orgId: org!.id,
+          ownerId: w.vendorUserId,
+          visibilityLevel: "all",
+        })
         .returning();
       const [deal] = await probe.db
         .insert(s.deals)
