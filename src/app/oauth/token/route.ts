@@ -75,7 +75,11 @@ export async function POST(req: Request): Promise<Response> {
     );
     if (!consumed.ok) return json({ error: "invalid_grant" }, 400);
 
-    const owner = { clientId: parsed.data.client_id, userId: consumed.value.userId };
+    const owner = {
+      clientId: parsed.data.client_id,
+      userId: consumed.value.userId,
+      approvedByUserId: consumed.value.approvedByUserId,
+    };
     const [{ token }, refreshToken] = await Promise.all([
       issueAccessToken(db, owner, signal),
       issueRefreshToken(db, owner, signal),

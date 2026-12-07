@@ -4,6 +4,7 @@ import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { softDeleteNote, togglePin, updateNote } from "./notesRepo";
 import { type NoteCreateInput, noteUpdateInput } from "./notesSchemas";
@@ -18,7 +19,7 @@ export async function createNoteAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await createNoteWithMentions(db, actor, input, SIG());
@@ -33,7 +34,7 @@ export async function togglePinAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await togglePin(db, actor, input.noteId, input.pinned, SIG());
@@ -51,7 +52,7 @@ export async function updateNoteAction(
   const parsed = noteUpdateInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: { id: ERROR_IDS.NOTE_NOT_FOUND } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await updateNote(db, actor, parsed.data.noteId, parsed.data.body, SIG());
@@ -69,7 +70,7 @@ export async function deleteNoteAction(
   const parsed = noteUpdateInput.pick({ noteId: true }).safeParse(input);
   if (!parsed.success) return { ok: false, error: { id: ERROR_IDS.NOTE_NOT_FOUND } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await softDeleteNote(db, actor, parsed.data.noteId, SIG());

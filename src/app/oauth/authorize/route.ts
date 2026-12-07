@@ -7,6 +7,7 @@ import { CSRF_COOKIE, mintCsrfToken, validateCsrf } from "@/features/auth/csrf";
 import { enabledSigninProviders } from "@/features/auth/enabledProviders";
 import { loadLiveSessionByToken, SESSION_COOKIE } from "@/features/auth/session";
 import { signinEntryPath } from "@/features/auth/signinEntry";
+import { resolveTokenSubject } from "@/features/oauth/agentBinding";
 import {
   type AuthorizationRequest,
   authorizationPostQueryInput,
@@ -122,11 +123,20 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
   }
 
+  const subject = await resolveTokenSubject(db, authorization.client_id, userId, signal);
+  if (!subject.ok) {
+    return clientRedirect(authorization.redirect_uri, {
+      error: "access_denied",
+      state: authorization.state,
+    });
+  }
+
   const code = await issueAuthCode(
     db,
     {
       clientId: authorization.client_id,
-      userId,
+      userId: subject.value.userId,
+      approvedByUserId: subject.value.approvedByUserId,
       redirectUri: authorization.redirect_uri,
       codeChallenge: authorization.code_challenge,
     },

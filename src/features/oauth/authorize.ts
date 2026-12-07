@@ -42,6 +42,7 @@ export function authorizationSearchParams(input: AuthorizationRequest): URLSearc
 interface AuthCodeBinding {
   clientId: string;
   userId: string;
+  approvedByUserId?: string | null;
   redirectUri: string;
   codeChallenge: string;
 }
@@ -77,7 +78,7 @@ export async function consumeAuthCode(
   db: Db,
   input: ConsumeAuthCodeInput,
   signal: AbortSignal,
-): Promise<Result<{ userId: string }, AppError>> {
+): Promise<Result<{ userId: string; approvedByUserId: string | null }, AppError>> {
   signal.throwIfAborted();
   const codeHash = sha256Base64Url(input.code);
   const [row] = await db.select().from(oauthAuthCodes).where(eq(oauthAuthCodes.codeHash, codeHash));
@@ -102,7 +103,10 @@ export async function consumeAuthCode(
     .update(oauthAuthCodes)
     .set({ consumedAt: new Date() })
     .where(and(eq(oauthAuthCodes.codeHash, codeHash), isNull(oauthAuthCodes.consumedAt)))
-    .returning({ userId: oauthAuthCodes.userId });
+    .returning({
+      userId: oauthAuthCodes.userId,
+      approvedByUserId: oauthAuthCodes.approvedByUserId,
+    });
   signal.throwIfAborted();
   if (consumed === undefined) {
     return err(authCodeError(ERROR_IDS.OAUTH_INVALID_GRANT, "authorization code was consumed"));

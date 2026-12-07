@@ -13,6 +13,7 @@ import {
   setTeamMembers,
   updateTeam,
 } from "@/features/identity/teams.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { err, type Result } from "@/types/result";
 import { guardCsrf, runWithActor } from "./shared";
@@ -26,7 +27,7 @@ export async function createTeamAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = createTeamInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => createTeam(db, a, parsed.data, SIG()));
 }
 
@@ -38,7 +39,7 @@ export async function setTeamMembersAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = setTeamMembersInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => setTeamMembers(db, a, parsed.data, SIG()));
 }
 
@@ -50,7 +51,7 @@ export async function updateTeamAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = updateTeamInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => updateTeam(db, a, parsed.data, SIG()));
 }
 
@@ -62,6 +63,6 @@ export async function deleteTeamAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = deleteTeamInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => deleteTeam(db, a, parsed.data.teamId, SIG()));
 }

@@ -11,6 +11,12 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { activityTypes } from "./activityTypes";
+import {
+  currentActorIdColumn,
+  currentActorLabelColumn,
+  currentActorTypeColumn,
+  currentViaClientColumn,
+} from "./actors";
 import { deals } from "./deals";
 import { users } from "./identity";
 import { leads } from "./leads";
@@ -47,6 +53,10 @@ export const activities = pgTable(
     note: text("note"),
     notePlain: text("note_plain").generatedAlwaysAs(sql`search_plain_text(note)`),
     videoCallUrl: text("video_call_url"),
+    actorType: currentActorTypeColumn("actor_type"),
+    actorId: currentActorIdColumn("actor_id").references(() => users.id),
+    actorLabel: currentActorLabelColumn("actor_label"),
+    viaClientId: currentViaClientColumn("via_client_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

@@ -4,6 +4,7 @@ import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import type { PermSetUser } from "@/features/permissions/effective";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { err, type Result } from "@/types/result";
@@ -19,7 +20,7 @@ const UNAUTH = (): Result<never, AppError> =>
 async function guardedActor(csrfToken: string | null): Promise<Result<PermSetUser, AppError>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return CSRF_FAIL();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return UNAUTH();
   return { ok: true, value: ctx.actor };
 }

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { currentActorLabelColumn, currentActorTypeColumn, currentViaClientColumn } from "./actors";
 import { users } from "./identity";
 
 export const notes = pgTable(
@@ -14,6 +15,9 @@ export const notes = pgTable(
     authorId: uuid("author_id")
       .notNull()
       .references(() => users.id),
+    actorType: currentActorTypeColumn("actor_type"),
+    actorLabel: currentActorLabelColumn("actor_label"),
+    viaClientId: currentViaClientColumn("via_client_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

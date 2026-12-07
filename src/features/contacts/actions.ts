@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { guardWrite } from "@/server/guardWrite";
 import { createContext } from "@/server/trpc/context";
 import { loadContactActor, toContactActor } from "./actorAdapters";
@@ -39,7 +40,7 @@ export async function patchContactCustomFieldAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = contactCustomFieldPatchInput.safeParse(input);
@@ -59,7 +60,7 @@ export async function createPersonAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   if (!can(actor, "contact.create")) {
@@ -83,7 +84,7 @@ export async function updatePersonAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = personUpdateInput.safeParse(input);
@@ -103,7 +104,7 @@ export async function deletePersonAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = personDeleteInput.safeParse(input);
@@ -121,7 +122,7 @@ export async function createOrgAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   if (!can(actor, "contact.create")) {
@@ -142,7 +143,7 @@ export async function updateOrgAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = orgUpdateInput.safeParse(input);
@@ -162,7 +163,7 @@ export async function deleteOrgAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = orgDeleteInput.safeParse(input);
@@ -180,7 +181,7 @@ export async function mergePersonsAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await mergePersons(db, actor, input, SIG());
@@ -195,7 +196,7 @@ export async function mergeOrgsAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await mergeOrgs(db, actor, input, SIG());

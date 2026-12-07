@@ -6,6 +6,7 @@ import { env } from "@/config/env";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import { TEAM_MAILBOX_INTENT_MAX_AGE } from "@/constants/teamMailbox";
 import { guardCsrf } from "@/features/identity/actions/shared";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { ok } from "@/types/result";
@@ -38,7 +39,7 @@ export async function connectTeamMailboxStart(
     return clientErr(
       new AppError(ERROR_IDS.GMAIL_TEAM_MAILBOX_INPUT_INVALID, "invalid team mailbox input", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.session === null)
     return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "unauthenticated", {}));
@@ -88,7 +89,7 @@ export async function updateTeamMailboxAction(
     return clientErr(
       new AppError(ERROR_IDS.GMAIL_TEAM_MAILBOX_INPUT_INVALID, "invalid team mailbox input", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null)
     return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "unauthenticated", {}));
@@ -110,7 +111,7 @@ export async function setTeamMailboxMembersAction(
     return clientErr(
       new AppError(ERROR_IDS.GMAIL_TEAM_MAILBOX_INPUT_INVALID, "invalid members", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null)
     return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "unauthenticated", {}));

@@ -6,6 +6,7 @@ import { PROSPECT_REVEAL_CHUNK, PROSPECT_SELECTION_MAX } from "@/constants/prosp
 import { db } from "@/db/client";
 import { toContactActor } from "@/features/contacts/actorAdapters";
 import { guardCsrf } from "@/features/identity/actions/shared";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { ENRICHMENT_PROVIDER_IDS } from "./providers/types";
@@ -46,7 +47,7 @@ export async function revealProspectsAction(
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) {
     return clientErr(new AppError(ERROR_IDS.AUTH_SESSION_DEAD, "no session", {}));
   }

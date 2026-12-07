@@ -6,6 +6,7 @@ import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { captureServerError } from "@/features/observability/server";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { guardWrite } from "@/server/guardWrite";
 import { createContext } from "@/server/trpc/context";
 import { deleteActivity } from "./activityDelete";
@@ -24,7 +25,7 @@ export async function createActivityAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   if (!can(actor, "activity.create")) {
@@ -55,7 +56,7 @@ export async function completeActivityAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await completeActivity(db, actor, input.id, input.done, SIG());
@@ -70,7 +71,7 @@ export async function editActivityAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await guardWrite("editActivityAction", actor.id, () =>
@@ -87,7 +88,7 @@ export async function deleteActivityAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await deleteActivity(db, actor, input.id, SIG());

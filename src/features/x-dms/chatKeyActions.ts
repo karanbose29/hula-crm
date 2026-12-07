@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import { X_UNLOCK_TIMEOUT_MS } from "@/constants/xDms";
 import { guardCsrf } from "@/features/identity/actions/shared";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { ok } from "@/types/result";
@@ -36,7 +37,7 @@ export async function unlockChatKeysAction(
     return clientErr(
       new AppError(ERROR_IDS.X_OAUTH_FAILED, "X direct messages are not configured", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   const result = await unlockChatKeys(
@@ -64,7 +65,7 @@ export async function removeChatKeysAction(
   if (!csrf.ok) return csrfDenied();
   const input = removeSchema.safeParse(raw);
   if (!input.success) return inputInvalid();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   return toClientResult(

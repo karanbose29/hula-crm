@@ -10,6 +10,7 @@ import { db } from "@/db/client";
 import { makeStorageClient } from "@/features/files/storage";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { ok } from "@/types/result";
@@ -50,7 +51,7 @@ export async function sendEmail(
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
 
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_PERM_001", "unauthenticated", {}));
 
   const parsed = sendEmailInput.safeParse(rawInput);
@@ -100,7 +101,7 @@ export async function trashThreadAction(
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "csrf check failed", {}));
 
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null)
     return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "unauthenticated", {}));
 
@@ -137,7 +138,7 @@ export async function trashThreadAction(
 }
 
 export async function connectGmailStart(): Promise<ActionResult<{ url: string }>> {
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.session === null) {
     return clientErr(
       new AppError(ERROR_IDS.AUTH_LOGIN_REJECTED, "connectGmailStart called without a session", {}),
@@ -171,7 +172,7 @@ export async function disconnectMailboxAction(
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
 
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_PERM_001", "unauthenticated", {}));
 
   const parsed = disconnectMailboxInput.safeParse(rawInput);

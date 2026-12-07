@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import type { Appearance } from "@/features/theme/appearance";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { setPreferences, setSidebarSectionsPreference } from "./preferencesRepo";
 import {
@@ -32,7 +33,7 @@ async function actorId(
 ): Promise<{ ok: true; id: string } | { ok: false; error: { id: string } }> {
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
   return { ok: true, id: actor.id };
 }

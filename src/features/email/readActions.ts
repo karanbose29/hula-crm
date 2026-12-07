@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import type { AuthUser } from "@/features/permissions/types";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, toClientResult } from "@/types/actionResult";
 import { err, type Result } from "@/types/result";
@@ -19,7 +20,7 @@ const readInput = z.object({ threadId: z.string().uuid() });
 async function actor(csrfToken: string | null): Promise<Result<AuthUser, AppError>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return CSRF_FAIL();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return UNAUTH();
   return { ok: true, value: ctx.actor };
 }

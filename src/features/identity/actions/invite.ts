@@ -3,6 +3,7 @@
 import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { inviteUserInput } from "@/features/identity/schemas";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { inviteUser } from "../invite.service";
 import { guardCsrf } from "./shared";
@@ -22,7 +23,7 @@ export async function inviteUserAction(
     return { ok: false, error: { id: ERROR_IDS.AUTH_INVITE_INPUT_INVALID } };
   }
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_LOGIN_REJECTED } };
 
   const r = await inviteUser(db, actor, parsed.data, SIG());

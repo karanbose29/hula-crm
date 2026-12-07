@@ -5,6 +5,7 @@ import { AppError } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import {
@@ -62,7 +63,7 @@ export async function createTemplateAction(
 ): Promise<ActionResult<{ id: string }>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
 
   const parsed = templateInput.safeParse(rawInput);
@@ -83,7 +84,7 @@ export async function createSignatureAction(
 ): Promise<ActionResult<{ id: string }>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
 
   const parsed = signatureInput.safeParse(rawInput);
@@ -101,7 +102,7 @@ export async function setDefaultSignatureAction(
 ): Promise<ActionResult<void>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
 
   const parsed = setDefaultInput.safeParse(rawInput);
@@ -125,7 +126,7 @@ export async function updateTemplateAction(
 ): Promise<ActionResult<void>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = updateTemplateInput.safeParse(rawInput);
   if (!parsed.success) {
@@ -149,7 +150,7 @@ export async function deleteTemplateAction(
 ): Promise<ActionResult<void>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = idInput.safeParse(rawInput);
   if (!parsed.success) {
@@ -168,7 +169,7 @@ export async function reorderTemplatesAction(
 ): Promise<ActionResult<{ reordered: number }>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = reorderTemplatesInput.safeParse(rawInput);
   if (!parsed.success) {
@@ -191,7 +192,7 @@ export async function deleteTemplatesAction(
 ): Promise<ActionResult<{ deleted: number }>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = deleteTemplatesInput.safeParse(rawInput);
   if (!parsed.success) {
@@ -210,7 +211,7 @@ export async function updateSignatureAction(
 ): Promise<ActionResult<void>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = updateSignatureInput.safeParse(rawInput);
   if (!parsed.success) {
@@ -233,7 +234,7 @@ export async function deleteSignatureAction(
 ): Promise<ActionResult<void>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
   const parsed = idInput.safeParse(rawInput);
   if (!parsed.success) {

@@ -4,6 +4,7 @@ import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import type { BulkRowResult } from "./bulkActions";
 import { bulkUpdateStage } from "./bulkActions";
@@ -20,7 +21,7 @@ export async function bulkStageAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: "E_AUTH_003" } };
 
   const parsed = bulkStageInput.safeParse(input);

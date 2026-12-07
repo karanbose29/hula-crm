@@ -16,6 +16,7 @@ import { sha256Base64Url } from "./pkce";
 interface TokenOwner {
   clientId: string;
   userId: string;
+  approvedByUserId?: string | null;
 }
 
 interface VerifiedAccessToken {
@@ -145,7 +146,11 @@ export async function rotateRefreshToken(
           gt(oauthRefreshTokens.expiresAt, new Date()),
         ),
       )
-      .returning({ clientId: oauthRefreshTokens.clientId, userId: oauthRefreshTokens.userId });
+      .returning({
+        clientId: oauthRefreshTokens.clientId,
+        userId: oauthRefreshTokens.userId,
+        approvedByUserId: oauthRefreshTokens.approvedByUserId,
+      });
     signal.throwIfAborted();
     if (claimed === undefined) return undefined;
     await tx.insert(oauthRefreshTokens).values({

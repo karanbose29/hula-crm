@@ -5,6 +5,7 @@ import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { clearMapping, setCacheTtlDays, upsertMapping } from "./mappingsRepo";
 import type { QuotaRemaining } from "./providers/types";
@@ -24,7 +25,7 @@ const providerId = z.enum(ENRICHMENT_PROVIDER_IDS);
 const entity = z.enum(["person", "organization"]);
 
 async function guardAdmin() {
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false as const, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
   if (actor.type !== "admin") return { ok: false as const, error: { id: ERROR_IDS.PERM_DENIED } };
   return { ok: true as const };

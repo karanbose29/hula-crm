@@ -29,7 +29,7 @@ test("authorization codes enforce PKCE, expiry, binding, and single use", async 
       { code, clientId, redirectUri, codeVerifier: verifier },
       signal,
     );
-    expect(consumed).toEqual({ ok: true, value: { userId } });
+    expect(consumed).toEqual({ ok: true, value: { userId, approvedByUserId: null } });
 
     const reused = await consumeAuthCode(
       db,

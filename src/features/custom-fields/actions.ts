@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { can } from "@/features/permissions/can";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import type { CustomFieldDef } from "@/types/customFields";
 import { setBuiltinHiddenSchema } from "./builtinSchema";
@@ -42,7 +43,7 @@ async function gateMetadata(
 ): Promise<{ ok: true } | { ok: false; error: { id: string } }> {
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
   if (!can(actor, "metadata.manage")) return { ok: false, error: { id: ERROR_IDS.PERM_DENIED } };
   return { ok: true };

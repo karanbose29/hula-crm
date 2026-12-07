@@ -1,6 +1,7 @@
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { env } from "@/config/env";
+import { type DbActor, runAsDbActor } from "@/db/actorPool";
 import { db } from "@/db/client";
 import { authenticateMcp } from "@/features/mcp/auth";
 import { registerMcpTools } from "@/features/mcp/server";
@@ -9,6 +10,7 @@ import type { AppContext } from "@/server/trpc/context";
 export const runtime = "nodejs";
 
 const requestContexts = new WeakMap<Request, AppContext>();
+const requestActors = new WeakMap<Request, DbActor>();
 const resourceOrigin = env.BASE_URL.replace(/\/$/, "");
 const resourceMetadataUrl = new URL(
   "/.well-known/oauth-protected-resource",
@@ -20,12 +22,17 @@ async function verifyRequest(req: Request): Promise<AuthInfo | undefined> {
   const authenticated = await authenticateMcp(db, req.headers.get("authorization"), signal);
   if (!authenticated.ok) return undefined;
   requestContexts.set(req, authenticated.value.ctx);
+  requestActors.set(req, {
+    userId: authenticated.value.ctx.session?.userId ?? null,
+    viaClientId: authenticated.value.authInfo.clientId,
+  });
   return authenticated.value.authInfo;
 }
 
 async function handleAuthenticatedRequest(req: Request): Promise<Response> {
   const ctx = requestContexts.get(req);
-  if (ctx === undefined) {
+  const actor = requestActors.get(req);
+  if (ctx === undefined || actor === undefined) {
     return new Response(null, {
       status: 401,
       headers: { "WWW-Authenticate": `Bearer resource_metadata="${resourceMetadataUrl}"` },
@@ -37,7 +44,7 @@ async function handleAuthenticatedRequest(req: Request): Promise<Response> {
     { serverInfo: { name: "warpdrive", version: "1.0.0" } },
     { basePath: "/api", disableSse: true, sessionIdGenerator: undefined },
   );
-  return handler(req);
+  return runAsDbActor(actor, () => handler(req));
 }
 
 const authenticatedHandler = withMcpAuth(handleAuthenticatedRequest, verifyRequest, {
