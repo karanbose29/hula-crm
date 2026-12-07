@@ -48,6 +48,77 @@ function checkVendorLinks(state: PlanState, r: Row): void {
   }
 }
 
+const DEAL_CUSTOM_FIELDS = [
+  ["Sub-pipeline", "sub_pipeline"],
+  ["Region", "region"],
+  ["Course type", "course_type"],
+  ["Deal year", "deal_year"],
+  ["Product type", "product_type"],
+  ["Description", "description"],
+] as const;
+
+function dealLabels(r: Row, recoveredWon: boolean): string[] {
+  const labels = splitList(r.tags, /,/);
+  if (recoveredWon) labels.push("recovered-won");
+  if (textOrNull(r.amount_review) !== null) labels.push("amount-review");
+  return labels;
+}
+
+function usdValue(r: Row, vendor: boolean): string | null {
+  const amount = textOrNull(r.amount_usd);
+  if (vendor || amount === null || !AMOUNT.test(amount)) return null;
+  return Number(amount).toFixed(2);
+}
+
+function buildDeal(
+  state: PlanState,
+  r: Row,
+  vendor: boolean,
+  placement: Pick<PlannedDeal, "pipelineKey" | "stageName">,
+): PlannedDeal {
+  const cid = r.canonical_id ?? "";
+  const { status, recoveredWon } = statusOf(r);
+  const createdAt = parseTimestamp(r.created_at);
+  const customFields: CustomValues = {};
+  for (const [field, column] of DEAL_CUSTOM_FIELDS) {
+    state.custom("deal", customFields, field, r[column]);
+  }
+  return {
+    id: state.assign("deal", cid),
+    cid,
+    title: textOrNull(r.title) ?? UNNAMED.deal,
+    status,
+    value: usdValue(r, vendor),
+    legacyCurrencyValue: legacyOf(r, vendor),
+    expectedCloseDate: parseDateOnly(r.close_date),
+    labels: dealLabels(r, recoveredWon),
+    sourceChannel: textOrNull(r.source_channel),
+    lostReason: status === "lost" ? textOrNull(r.lost_reason) : null,
+    wonTime: status === "won" ? (parseTimestamp(r.won_time) ?? createdAt) : null,
+    lostTime: status === "lost" ? (parseTimestamp(r.lost_time) ?? createdAt) : null,
+    ...placement,
+    personId: state.link("person", r.person_canonical_id),
+    orgId: state.link("organization", r.org_canonical_id),
+    ownerId: state.owner(r.owner_source),
+    createdAt,
+    customFields,
+  };
+}
+
+function placeDeal(
+  r: Row,
+  side: "buyer" | "vendor",
+  pipelines: Map<string, PlannedPipeline>,
+): Pick<PlannedDeal, "pipelineKey" | "stageName"> {
+  const name = side === "vendor" ? VENDOR_IMPORT_PIPELINE : (textOrNull(r.pipeline) ?? "Imported");
+  const key = `${side}:${name}`;
+  const stageName = textOrNull(r.stage) ?? "Imported";
+  const pipeline = pipelines.get(key) ?? { key, name, recordType: side, stages: [] };
+  if (!pipeline.stages.includes(stageName)) pipeline.stages.push(stageName);
+  pipelines.set(key, pipeline);
+  return { pipelineKey: key, stageName };
+}
+
 export function planDeals(
   state: PlanState,
   rows: Row[],
@@ -61,56 +132,9 @@ export function planDeals(
       state.issue(`deal ${cid} needs a buyer or vendor record type`);
       continue;
     }
-    const vendor = side === "vendor";
-    if (vendor) checkVendorLinks(state, r);
-    const name = vendor ? VENDOR_IMPORT_PIPELINE : (textOrNull(r.pipeline) ?? "Imported");
-    const key = `${side}:${name}`;
-    const stageName = textOrNull(r.stage) ?? "Imported";
-    const pipeline = pipelines.get(key) ?? { key, name, recordType: side, stages: [] };
-    if (!pipeline.stages.includes(stageName)) pipeline.stages.push(stageName);
-    pipelines.set(key, pipeline);
-    if (!state.isNew("deal", cid)) continue;
-
-    const { status, recoveredWon } = statusOf(r);
-    const createdAt = parseTimestamp(r.created_at);
-    const amount = textOrNull(r.amount_usd);
-    const labels = splitList(r.tags, /,/);
-    if (recoveredWon) labels.push("recovered-won");
-    if (textOrNull(r.amount_review) !== null) labels.push("amount-review");
-    const customFields: CustomValues = {};
-    for (const [field, column] of [
-      ["Sub-pipeline", "sub_pipeline"],
-      ["Region", "region"],
-      ["Course type", "course_type"],
-      ["Deal year", "deal_year"],
-      ["Product type", "product_type"],
-      ["Description", "description"],
-    ] as const) {
-      state.custom("deal", customFields, field, r[column]);
-    }
-    const personId = state.link("person", r.person_canonical_id);
-    const orgId = state.link("organization", r.org_canonical_id);
-    deals.push({
-      id: state.assign("deal", cid),
-      cid,
-      title: textOrNull(r.title) ?? UNNAMED.deal,
-      status,
-      value: !vendor && amount !== null && AMOUNT.test(amount) ? Number(amount).toFixed(2) : null,
-      legacyCurrencyValue: legacyOf(r, vendor),
-      expectedCloseDate: parseDateOnly(r.close_date),
-      labels,
-      sourceChannel: textOrNull(r.source_channel),
-      lostReason: status === "lost" ? textOrNull(r.lost_reason) : null,
-      wonTime: status === "won" ? (parseTimestamp(r.won_time) ?? createdAt) : null,
-      lostTime: status === "lost" ? (parseTimestamp(r.lost_time) ?? createdAt) : null,
-      pipelineKey: key,
-      stageName,
-      personId,
-      orgId,
-      ownerId: state.owner(r.owner_source),
-      createdAt,
-      customFields,
-    });
+    if (side === "vendor") checkVendorLinks(state, r);
+    const placement = placeDeal(r, side, pipelines);
+    if (state.isNew("deal", cid)) deals.push(buildDeal(state, r, side === "vendor", placement));
   }
   return { deals, pipelines: [...pipelines.values()] };
 }

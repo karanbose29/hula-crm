@@ -1,6 +1,12 @@
 import { slugify } from "@/features/custom-fields/defsRepo";
 import type { CustomValues, EntityKey, PlanContext, PlanReport, SideType } from "./planTypes";
 
+function customText(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return value === null || value === undefined ? "" : JSON.stringify(value);
+}
+
 export class PlanState {
   readonly ids: Record<EntityKey, Map<string, string>>;
   readonly customNames: Record<"organization" | "person" | "deal", Set<string>> = {
@@ -58,7 +64,7 @@ export class PlanState {
     name: string,
     value: unknown,
   ): void {
-    const text = typeof value === "string" ? value.trim() : value == null ? "" : String(value);
+    const text = customText(value);
     if (text === "") return;
     this.customNames[target].add(name);
     values[slugify(name)] = text;

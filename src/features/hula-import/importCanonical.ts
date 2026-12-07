@@ -82,7 +82,10 @@ async function existingIds(
     .from(importExternalIds)
     .where(eq(importExternalIds.source, IMPORT_SOURCE_KEY));
   signal.throwIfAborted();
-  for (const r of rows) out[r.entity as EntityKey]?.set(r.externalId, r.localId);
+  for (const r of rows) {
+    const entity = ENTITY_KEYS.find((k) => k === r.entity);
+    if (entity !== undefined) out[entity].set(r.externalId, r.localId);
+  }
   return out;
 }
 
