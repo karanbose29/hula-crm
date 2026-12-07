@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    if: github.repository == 'karanbose29/hula-crm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, unit, integration]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: start postgres
+        if: matrix.task == 'integration'
+        run: |
+          docker run -d --name pg -p 5432:5432 \
+            -e POSTGRES_USER=warpdrive -e POSTGRES_PASSWORD=warpdrive -e POSTGRES_DB=warpdrive \
+            postgres:16-alpine postgres -c max_connections=300 -c fsync=off -c full_page_writes=off
+          for i in $(seq 1 30); do docker exec pg pg_isready -U warpdrive && break; sleep 2; done
+      - name: lint
+        if: matrix.task == 'lint'
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+        run: pnpm lint
+      - name: typecheck
+        if: matrix.task == 'typecheck'
+        run: pnpm typecheck
+      - name: unit
+        if: matrix.task == 'unit'
+        run: pnpm exec vitest run --project unit
+      - name: integration
+        if: matrix.task == 'integration'
+        env:
+          WD_TEST_PG_URL: postgres://warpdrive:warpdrive@127.0.0.1:5432/warpdrive
+        run: pnpm exec vitest run --project integration
