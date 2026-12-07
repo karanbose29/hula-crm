@@ -27,6 +27,7 @@
     "db:seed:smoke:phase5": "tsx --env-file .env scripts/seed-smoke-phase5.ts",
     "db:seed:demo": "tsx --env-file .env scripts/seed-demo.ts",
     "db:seed:vendor-onboarding": "tsx --env-file .env src/entrypoints/seedVendorOnboarding.ts",
+    "db:import:canonical": "tsx --env-file .env src/entrypoints/importCanonical.ts",
     "email:sweep-spam": "tsx --env-file .env src/entrypoints/sweepSpam.ts"
   },
   "keywords": [],
