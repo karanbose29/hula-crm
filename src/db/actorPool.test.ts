@@ -84,3 +84,13 @@ it("keeps concurrent scopes apart on a single connection", async () => {
   expect(a.actorType).toBe("ai_agent");
   expect(b.actorType).toBe("human");
 });
+
+it("runs a lazy query builder returned from the scope as the scope's actor", async () => {
+  const [row] = await runAsDbActor({ userId: agentId, viaClientId: null }, () =>
+    db
+      .insert(changeLogs)
+      .values({ entityType: "deal", entityId: crypto.randomUUID(), field: "g" })
+      .returning(),
+  );
+  expect(row!.actorType).toBe("ai_agent");
+});

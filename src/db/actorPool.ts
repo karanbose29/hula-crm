@@ -14,7 +14,7 @@ const appliedActorKey = new WeakMap<PoolClient, string>();
 const APPLY_ACTOR_SQL = `select set_config('${ACTOR_GUC.id}', $1, false), set_config('${ACTOR_GUC.viaClient}', $2, false)`;
 
 export function runAsDbActor<T>(actor: DbActor, fn: () => Promise<T>): Promise<T> {
-  return actorStorage.run(actor, fn);
+  return actorStorage.run(actor, async () => await fn());
 }
 
 export function currentDbActor(): DbActor {
