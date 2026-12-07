@@ -4,6 +4,7 @@ import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { duplicateDeal, duplicateDealInput } from "./duplicateDeal";
 
@@ -23,7 +24,7 @@ export async function duplicateDealAction(
     return { ok: false, error: { id: ERROR_IDS.DEAL_DUPLICATE_INPUT_INVALID } };
   }
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await duplicateDeal(db, actor, parsed.data, SIG());

@@ -13,6 +13,7 @@ import {
   setUserActive,
   setUserAdmin,
 } from "@/features/identity/users.service";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { err, type Result } from "@/types/result";
 import { guardCsrf, runWithActor } from "./shared";
@@ -26,7 +27,7 @@ export async function assignPermissionSetAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = assignSetInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => assignPermissionSet(db, a, parsed.data, SIG()));
 }
 
@@ -38,7 +39,7 @@ export async function setUserAdminAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = setAdminInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => setUserAdmin(db, a, parsed.data, SIG()));
 }
 
@@ -50,7 +51,7 @@ export async function setUserActiveAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = setActiveInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => setUserActive(db, a, parsed.data, SIG()));
 }
 
@@ -62,6 +63,6 @@ export async function resetUserIdentitiesAction(
   if (!csrfOk.ok) return csrfOk;
   const parsed = resetIdentitiesInput.safeParse(raw);
   if (!parsed.success) return err("invalid input");
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   return runWithActor(actor, (a) => resetUserIdentities(db, a, parsed.data, SIG()));
 }

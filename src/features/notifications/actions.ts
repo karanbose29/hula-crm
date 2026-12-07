@@ -2,6 +2,7 @@
 
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { markAllRead, markRead } from "./feed";
 import { setPreference } from "./preferences";
@@ -18,7 +19,7 @@ export async function markReadAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: "E_AUTH_003" } };
 
   const parsed = markReadInput.safeParse(input);
@@ -34,7 +35,7 @@ export async function markAllReadAction(csrfToken: string | null = null): Promis
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: "E_AUTH_003" } };
 
   await markAllRead(db, actor, SIG());
@@ -48,7 +49,7 @@ export async function setPreferenceAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor, db } = await createContext();
+  const { actor, db } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: "E_AUTH_003" } };
 
   const parsed = setPreferenceInput.safeParse(input);

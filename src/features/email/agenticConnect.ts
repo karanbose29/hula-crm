@@ -6,6 +6,7 @@ import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import type { Db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { requireBoss } from "@/jobs/requireBoss";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import {
@@ -31,7 +32,7 @@ async function authorize(
 ): Promise<{ ok: true; actorId: string; db: Db } | ActionResult<never>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError(ERROR_IDS.PERM_DENIED, "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   return ctx.actor === null
     ? clientErr(new AppError(ERROR_IDS.PERM_DENIED, "unauthenticated", {}))
     : { ok: true, actorId: ctx.actor.id, db: ctx.db };

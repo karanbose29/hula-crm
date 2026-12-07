@@ -4,6 +4,7 @@ import { ERROR_IDS } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { deleteComment, updateComment } from "./commentsRepo";
 import {
@@ -28,7 +29,7 @@ export async function createCommentAction(
   const parsed = commentCreateInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: { id: ERROR_IDS.COMMENT_INPUT_INVALID } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await createCommentWithMentions(db, actor, parsed.data, SIG());
@@ -46,7 +47,7 @@ export async function updateCommentAction(
   const parsed = commentUpdateInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: { id: ERROR_IDS.COMMENT_INPUT_INVALID } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await updateComment(db, actor, parsed.data.commentId, parsed.data.body, SIG());
@@ -64,7 +65,7 @@ export async function deleteCommentAction(
   const parsed = commentDeleteInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: { id: ERROR_IDS.COMMENT_INPUT_INVALID } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const result = await deleteComment(db, actor, parsed.data.commentId, SIG());

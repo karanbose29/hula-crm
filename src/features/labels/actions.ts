@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { requireManage } from "@/features/settings/adminGate";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { createLabel, deleteLabel, renameLabel, reorderLabels, setLabelColor } from "./labelsRepo";
 
@@ -26,7 +27,7 @@ async function gate(
 ): Promise<{ ok: true } | { ok: false; error: { id: string } }> {
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   const allowed = requireManage(actor);
   if (!allowed.ok) return allowed;
   return { ok: true };

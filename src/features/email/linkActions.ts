@@ -5,6 +5,7 @@ import { AppError } from "@/constants/errorIds";
 import { db } from "@/db/client";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { applyThreadLink } from "./linkThread";
@@ -21,7 +22,7 @@ export async function linkThread(
 ): Promise<ActionResult<{ threadId: string }>> {
   const csrf = await guardCsrf(csrfToken);
   if (!csrf.ok) return clientErr(new AppError("E_PERM_001", "csrf check failed", {}));
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   if (ctx.actor === null) return clientErr(new AppError("E_AUTH_001", "unauthenticated", {}));
 
   const parsed = linkInput.safeParse(rawInput);

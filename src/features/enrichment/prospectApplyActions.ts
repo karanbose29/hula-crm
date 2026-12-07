@@ -6,6 +6,7 @@ import { PROSPECT_SELECTION_MAX } from "@/constants/prospectSearch";
 import { db } from "@/db/client";
 import { loadContactActor } from "@/features/contacts/actorAdapters";
 import { guardCsrf } from "@/features/identity/actions/shared";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, toClientResult } from "@/types/actionResult";
 import { applyProspects, type ProspectApplyOutcome } from "./prospectApply";
@@ -46,7 +47,7 @@ export async function applyProspectsAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: ERROR_IDS.AUTH_SESSION_DEAD } };
 
   const parsed = applyProspectsInput.safeParse(raw);

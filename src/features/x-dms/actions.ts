@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import { X_OAUTH_INTENT_MAX_AGE, X_OAUTH_STATE_COOKIE } from "@/constants/xDms";
 import { guardCsrf } from "@/features/identity/actions/shared";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { type ActionResult, clientErr, toClientResult } from "@/types/actionResult";
 import { ok } from "@/types/result";
@@ -34,7 +35,7 @@ export async function connectXAccountStart(
   const csrf = await guardCsrf(csrfToken);
   signal.throwIfAborted();
   if (!csrf.ok) return csrfDenied();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.session === null) return unauthenticated();
   const intent = await createXOAuthIntent(
@@ -65,7 +66,7 @@ export async function updateXAccountAction(
   if (!csrf.ok) return csrfDenied();
   const input = settingsSchema.safeParse(raw);
   if (!input.success) return inputInvalid();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   return toClientResult(
@@ -83,7 +84,7 @@ export async function setXAccountMembersAction(
   if (!csrf.ok) return csrfDenied();
   const input = membersSchema.safeParse(raw);
   if (!input.success) return inputInvalid();
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   return toClientResult(
@@ -106,7 +107,7 @@ export async function disconnectXAccountAction(
     return clientErr(
       new AppError(ERROR_IDS.X_OAUTH_FAILED, "X direct messages are not configured", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   return toClientResult(
@@ -129,7 +130,7 @@ export async function sendXReplyAction(
     return clientErr(
       new AppError(ERROR_IDS.X_OAUTH_FAILED, "X direct messages are not configured", {}),
     );
-  const ctx = await createContext();
+  const ctx = bindDbActor(await createContext());
   signal.throwIfAborted();
   if (ctx.actor === null) return unauthenticated();
   const result = await sendXReply(

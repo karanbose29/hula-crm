@@ -28,15 +28,13 @@ it("records system as the actor when no actor is set on the transaction", async 
   expect(row!.actorLabel).toBeNull();
 });
 
-it("stamps the transaction actor onto a note written by an AI agent", async () => {
+it("takes the actor type and label from the users row, not from the caller", async () => {
   const agent = await seedUser("agent-sales@test.com", {
     actorType: "ai_agent",
     actorLabel: "agent-sales",
   });
   const note = await h.db.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.actor_type', 'ai_agent', true)`);
     await tx.execute(sql`select set_config('app.actor_id', ${agent.id}, true)`);
-    await tx.execute(sql`select set_config('app.actor_label', 'agent-sales', true)`);
     await tx.execute(sql`select set_config('app.via_client_id', 'client-1', true)`);
     const [n] = await tx
       .insert(notes)
@@ -50,8 +48,9 @@ it("stamps the transaction actor onto a note written by an AI agent", async () =
 });
 
 it("does not leak the actor past the end of the transaction", async () => {
+  const human = await seedUser("leak@test.com");
   await h.db.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.actor_type', 'human', true)`);
+    await tx.execute(sql`select set_config('app.actor_id', ${human.id}, true)`);
   });
   const [row] = await h.db
     .insert(changeLogs)
@@ -67,4 +66,18 @@ it("rejects an AI agent user without an actor label", async () => {
 it("defaults a new user to a human actor", async () => {
   const u = await seedUser("human@test.com");
   expect(u.actorType).toBe("human");
+});
+
+it("records a human actor with their name as the label", async () => {
+  const human = await seedUser("named@test.com", { name: "Test Human" });
+  const row = await h.db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.actor_id', ${human.id}, true)`);
+    const [r] = await tx
+      .insert(changeLogs)
+      .values({ entityType: "deal", entityId: crypto.randomUUID(), field: "stage" })
+      .returning();
+    return r!;
+  });
+  expect(row.actorType).toBe("human");
+  expect(row.actorLabel).toBe("Test Human");
 });

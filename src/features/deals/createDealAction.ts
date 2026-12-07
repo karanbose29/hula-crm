@@ -6,6 +6,7 @@ import { users } from "@/db/schema";
 import { guardCsrf } from "@/features/identity/actions/shared";
 import { SIG } from "@/features/identity/actions/sig";
 import { guardWrite } from "@/server/guardWrite";
+import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
 import { isDealVisibleToSession } from "./createdVisibility";
 import { createDeal } from "./dealActions";
@@ -22,7 +23,7 @@ export async function createDealAction(
   const csrfOk = await guardCsrf(csrfToken);
   if (!csrfOk.ok) return { ok: false, error: { id: "E_AUTH_CSRF" } };
 
-  const { actor } = await createContext();
+  const { actor } = bindDbActor(await createContext());
   if (actor === null) return { ok: false, error: { id: "E_AUTH_003" } };
 
   const flags: Record<string, boolean> = {};
