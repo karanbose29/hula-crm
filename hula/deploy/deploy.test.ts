@@ -100,7 +100,9 @@ describe("database roles", () => {
   });
 
   it("grants tables created by later migrations to the app role", () => {
-    expect(roles).toMatch(/ALTER DEFAULT PRIVILEGES FOR ROLE hula_owner IN SCHEMA public\s+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO hula_app/);
+    expect(roles).toMatch(
+      /ALTER DEFAULT PRIVILEGES FOR ROLE hula_owner IN SCHEMA public\s+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO hula_app/,
+    );
   });
 
   it("reads passwords from the environment, never from the script", () => {
