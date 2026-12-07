@@ -22,7 +22,8 @@ function stripControlChars(value: string): string {
 }
 
 const DELIMITER_SPOOF = new RegExp(`<\\s*/?\\s*${UNTRUSTED_TAG}`, "gi");
-const ROLE_SPOOF = /<\s*\/?\s*(system|assistant|user|tool_result|function_results|instructions?)\b/gi;
+const ROLE_SPOOF =
+  /<\s*\/?\s*(system|assistant|user|tool_result|function_results|instructions?)\b/gi;
 
 export function sanitizeUntrustedString(value: string): string {
   return stripControlChars(value.normalize("NFKC"))

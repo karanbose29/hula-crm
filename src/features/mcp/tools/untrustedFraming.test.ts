@@ -17,7 +17,9 @@ describe("sanitizeUntrustedString", () => {
   });
 
   it("strips C0 control and DEL characters but keeps tab, newline and carriage return", () => {
-    expect(sanitizeUntrustedString("a\u0000b\u0007c\u001Bd\u007Fe\tf\ng\rh")).toBe("abcde\tf\ng\rh");
+    expect(sanitizeUntrustedString("a\u0000b\u0007c\u001Bd\u007Fe\tf\ng\rh")).toBe(
+      "abcde\tf\ng\rh",
+    );
   });
 
   it("neutralizes attempts to close the untrusted envelope", () => {
