@@ -1,0 +1,48 @@
+export const COUNTRY_FIELD_NAME = "Country";
+export const REGION_FIELD_NAME = "Region";
+
+export const COUNTRY_ALIASES: Readonly<Record<string, string>> = {
+  uk: "GB",
+  "u.k.": "GB",
+  "great britain": "GB",
+  britain: "GB",
+  england: "GB",
+  scotland: "GB",
+  wales: "GB",
+  "northern ireland": "GB",
+  usa: "US",
+  "u.s.a.": "US",
+  us: "US",
+  "u.s.": "US",
+  america: "US",
+  "united states of america": "US",
+  uae: "AE",
+  emirates: "AE",
+  dubai: "AE",
+  nz: "NZ",
+  ksa: "SA",
+  holland: "NL",
+  "the netherlands": "NL",
+  "south korea": "KR",
+  korea: "KR",
+  russia: "RU",
+  "czech republic": "CZ",
+  turkey: "TR",
+  vietnam: "VN",
+  "hong kong": "HK",
+};
+
+export const RETIRED_REGION_CODES: ReadonlySet<string> = new Set([
+  "AN",
+  "BU",
+  "CS",
+  "DD",
+  "FX",
+  "NT",
+  "SU",
+  "TP",
+  "UK",
+  "YD",
+  "YU",
+  "ZR",
+]);
