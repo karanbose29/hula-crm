@@ -9,6 +9,15 @@ const REGIONAL_INDICATOR_A = 0x1f1e6;
 const LETTER_A = "A".charCodeAt(0);
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+const BRACKETED = /^(.*?)\s*\((.*)\)$/;
+
+function nameKeys(name: string): string[] {
+  const lower = name.toLowerCase();
+  const match = BRACKETED.exec(lower);
+  if (match === null) return [lower];
+  return [lower, match[1] ?? "", match[2] ?? ""].filter((key) => key !== "");
+}
+
 function buildNameIndex(): Map<string, string> {
   const names = new Intl.DisplayNames(["en"], { type: "region" });
   const index = new Map<string, string>();
@@ -17,7 +26,9 @@ function buildNameIndex(): Map<string, string> {
       const code = `${first}${second}`;
       if (RETIRED_REGION_CODES.has(code)) continue;
       const name = names.of(code);
-      if (name !== undefined && name !== code) index.set(name.toLowerCase(), code);
+      if (name !== undefined && name !== code) {
+        for (const key of nameKeys(name)) if (!index.has(key)) index.set(key, code);
+      }
     }
   }
   for (const [alias, code] of Object.entries(COUNTRY_ALIASES)) index.set(alias, code);

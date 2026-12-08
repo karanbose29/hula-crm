@@ -19,6 +19,7 @@ describe("countryFlag", () => {
 
   it("uses the current code when an old code shares the name", () => {
     expect(countryFlag("Myanmar")?.flag).toBe("🇲🇲");
+    expect(countryFlag("Burma")?.flag).toBe("🇲🇲");
     expect(countryFlag("United Kingdom")?.flag).toBe("🇬🇧");
   });
 
