@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { WHATSAPP_WEBHOOK_MAX_BYTES } from "@/constants/whatsapp";
 import type { Db } from "@/db/client";
+import { addDrop, type DropCounts } from "./dropCounts";
 import { parseEvolutionWebhook } from "./evolutionPayload";
-import { type IngestOutcome, ingestWhatsappMessages } from "./ingest";
+import { ingestWhatsappMessages } from "./ingest";
 
 export interface WebhookRequest {
   expected: string;
@@ -10,8 +11,13 @@ export interface WebhookRequest {
   raw: string;
 }
 
+export interface WebhookOutcome {
+  stored: number;
+  dropped: DropCounts;
+}
+
 export type WebhookResponse =
-  | { status: 200; body: IngestOutcome }
+  | { status: 200; body: WebhookOutcome }
   | { status: 400 | 401 | 404 | 413; body: { error: string } };
 
 function tokenMatches(expected: string, given: string | null): boolean {
@@ -45,6 +51,8 @@ export async function handleWhatsappWebhook(
   if (!json.ok) return { status: 400, body: { error: "invalid json" } };
   const parsed = parseEvolutionWebhook(json.value);
   if (!parsed.ok) return { status: 400, body: { error: parsed.error } };
-  const outcome = await ingestWhatsappMessages(db, parsed.value, signal);
-  return { status: 200, body: outcome };
+  const outcome = await ingestWhatsappMessages(db, parsed.value.messages, signal);
+  const dropped = parsed.value.dropped;
+  if (outcome.skipped > 0) addDrop(dropped, "notContact", outcome.skipped);
+  return { status: 200, body: { stored: outcome.stored, dropped } };
 }

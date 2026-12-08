@@ -3,6 +3,7 @@ import { env } from "@/config/env";
 import { WHATSAPP_WEBHOOK_MAX_BYTES, WHATSAPP_WEBHOOK_TOKEN_HEADER } from "@/constants/whatsapp";
 import { runAsDbActor } from "@/db/actorPool";
 import { db } from "@/db/client";
+import { formatDrops } from "@/features/whatsapp/dropCounts";
 import { handleWhatsappWebhook } from "@/features/whatsapp/webhook";
 
 export const runtime = "nodejs";
@@ -27,5 +28,10 @@ export async function POST(req: NextRequest): Promise<Response> {
       AbortSignal.timeout(60_000),
     ),
   );
+  if (result.status === 200) {
+    console.warn(
+      `whatsapp webhook stored=${String(result.body.stored)} ${formatDrops(result.body.dropped)}`,
+    );
+  }
   return NextResponse.json(result.body, { status: result.status });
 }
