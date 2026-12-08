@@ -31,6 +31,7 @@ set_value GARAGE_RPC_SECRET "$(openssl rand -hex 32)"
 set_value S3_ACCESS_KEY "$(openssl rand -hex 16)"
 set_value S3_SECRET_KEY "$(openssl rand -hex 16)"
 set_value EVOLUTION_API_KEY "$(openssl rand -hex 32)"
+set_value WHATSAPP_WEBHOOK_TOKEN "$(openssl rand -hex 32)"
 unset app_pw
 
 email=""

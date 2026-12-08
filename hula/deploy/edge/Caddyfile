@@ -23,6 +23,9 @@
 		max_size 80MB
 	}
 
+	@whatsapp path /api/whatsapp/*
+	respond @whatsapp 404
+
 	@ws path /_ws*
 	reverse_proxy @ws hula-crm-ws:8080
 

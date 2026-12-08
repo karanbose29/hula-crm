@@ -14,6 +14,7 @@ const SECRET_FILE_VARS = [
   "INTERCOM_ACCESS_TOKEN",
   "BREVO_API_KEY",
   "X_CLIENT_SECRET",
+  "WHATSAPP_WEBHOOK_TOKEN",
 ] as const;
 
 function resolveFileVars(raw: NodeJS.ProcessEnv): Record<string, string | undefined> {
@@ -115,6 +116,7 @@ const base = z.object({
   BREVO_API_KEY: z.string().default(""),
   X_CLIENT_ID: z.string().default(""),
   X_CLIENT_SECRET: z.string().default(""),
+  WHATSAPP_WEBHOOK_TOKEN: z.union([z.literal(""), z.string().min(32)]).default(""),
 });
 
 type BaseEnv = z.infer<typeof base>;

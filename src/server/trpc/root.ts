@@ -20,6 +20,7 @@ import { versionRouter } from "@/features/release/router";
 import { savedFiltersRouter } from "@/features/saved-filters/router";
 import { searchRouter } from "@/features/search/router";
 import { statsRouter } from "@/features/stats/router";
+import { whatsappRouter } from "@/features/whatsapp/router";
 import { xDmsRouter } from "@/features/x-dms/router";
 import { identityRouter } from "./routers/identity";
 import { realtimeRouter } from "./routers/realtime";
@@ -51,6 +52,7 @@ export const appRouter = router({
   stats: statsRouter,
   version: versionRouter,
   xDms: xDmsRouter,
+  whatsapp: whatsappRouter,
 });
 
 export type AppRouter = typeof appRouter;

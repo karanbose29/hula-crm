@@ -23,6 +23,7 @@ import { SectionHeading } from "@/features/deal-workspace/SectionHeading";
 import type { DraftSummary } from "@/features/email/draftRepo";
 import { emailTabStatusLabel } from "@/features/email/emailTabStatus";
 import { useSupportConversations } from "@/features/intercom/useSupportConversations";
+import { mergeWhatsappItems } from "@/features/whatsapp/timelineItems";
 import { DEAL_X_STRINGS } from "@/features/x-dms/strings";
 import { useDealXConversations } from "@/features/x-dms/useDealXConversations";
 import { trpc } from "@/lib/trpc-client";
@@ -107,27 +108,31 @@ export function WorkspaceTabs({
   const support = useSupportConversations(supportScope);
   const marketing = useMarketingCampaigns(supportScope);
   const x = useDealXConversations(deal.id);
+  const whatsapp = trpc.whatsapp.dealMessages.useQuery({ dealId: deal.id }).data ?? EMPTY;
 
   const allItems = useMemo(
     () =>
-      mergeXItems(
-        mergeMarketingItems(
-          mergeSupportItems(
-            mergeDraftItems(
-              mergeEmailItems(
-                buildHistoryTimeline(activities, resolvedChangelog, notes, createdAnchor),
-                emails,
+      mergeWhatsappItems(
+        mergeXItems(
+          mergeMarketingItems(
+            mergeSupportItems(
+              mergeDraftItems(
+                mergeEmailItems(
+                  buildHistoryTimeline(activities, resolvedChangelog, notes, createdAnchor),
+                  emails,
+                ),
+                drafts,
               ),
-              drafts,
+              support,
+              supportScope,
             ),
-            support,
+            marketing,
             supportScope,
           ),
-          marketing,
-          supportScope,
+          x.conversations,
+          deal.id,
         ),
-        x.conversations,
-        deal.id,
+        whatsapp,
       ),
     [
       activities,
@@ -141,6 +146,7 @@ export function WorkspaceTabs({
       supportScope,
       x.conversations,
       deal.id,
+      whatsapp,
     ],
   );
   const { pinned, focus, history } = useMemo(() => partitionFocusHistory(allItems), [allItems]);

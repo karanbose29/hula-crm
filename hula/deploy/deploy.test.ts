@@ -41,6 +41,11 @@ describe("edge proxy", () => {
     expect(crm).toMatch(/Strict-Transport-Security "max-age=31536000/);
   });
 
+  it("never lets the WhatsApp webhook be reached from the internet", () => {
+    expect(crm).toMatch(/@whatsapp path \/api\/whatsapp\/\*/);
+    expect(crm).toMatch(/respond @whatsapp 404/);
+  });
+
   it("keeps uploaded files inert on the storage host", () => {
     expect(s3).toMatch(/X-Content-Type-Options "nosniff"/);
     expect(s3).toMatch(/Content-Security-Policy "sandbox/);
@@ -92,6 +97,20 @@ describe("CRM production overlay", () => {
   it("keeps the WhatsApp gateway off until it is deliberately enabled", () => {
     expect(service("evolution")).toMatch(/profiles: \["whatsapp"\]/);
   });
+
+  it("keeps the WhatsApp gateway from storing any message or chat itself", () => {
+    const evolution = service("evolution");
+    for (const key of [
+      "DATABASE_SAVE_DATA_NEW_MESSAGE",
+      "DATABASE_SAVE_MESSAGE_UPDATE",
+      "DATABASE_SAVE_DATA_CONTACTS",
+      "DATABASE_SAVE_DATA_CHATS",
+      "DATABASE_SAVE_DATA_HISTORIC",
+      "DATABASE_SAVE_DATA_LABELS",
+    ]) {
+      expect(evolution).toMatch(new RegExp(`${key}: "false"`));
+    }
+  });
 });
 
 describe("database roles", () => {
@@ -123,6 +142,7 @@ describe("settings template", () => {
       "S3_SECRET_KEY",
       "GOOGLE_OAUTH_CLIENT_SECRET",
       "EVOLUTION_API_KEY",
+      "WHATSAPP_WEBHOOK_TOKEN",
     ]) {
       expect(template).toMatch(new RegExp(`^${key}=$`, "m"));
     }
