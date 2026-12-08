@@ -17,6 +17,11 @@ describe("countryFlag", () => {
     expect(countryFlag("UAE")?.flag).toBe("🇦🇪");
   });
 
+  it("uses the current code when an old code shares the name", () => {
+    expect(countryFlag("Myanmar")?.flag).toBe("🇲🇲");
+    expect(countryFlag("United Kingdom")?.flag).toBe("🇬🇧");
+  });
+
   it("accepts a two-letter country code", () => {
     expect(countryFlag("in")?.flag).toBe("🇮🇳");
   });

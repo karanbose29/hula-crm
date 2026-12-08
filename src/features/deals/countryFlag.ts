@@ -1,4 +1,4 @@
-import { COUNTRY_ALIASES } from "@/constants/countries";
+import { COUNTRY_ALIASES, RETIRED_REGION_CODES } from "@/constants/countries";
 
 export interface CountryTag {
   label: string;
@@ -15,6 +15,7 @@ function buildNameIndex(): Map<string, string> {
   for (const first of ALPHABET) {
     for (const second of ALPHABET) {
       const code = `${first}${second}`;
+      if (RETIRED_REGION_CODES.has(code)) continue;
       const name = names.of(code);
       if (name !== undefined && name !== code) index.set(name.toLowerCase(), code);
     }

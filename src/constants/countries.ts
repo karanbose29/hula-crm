@@ -31,3 +31,18 @@ export const COUNTRY_ALIASES: Readonly<Record<string, string>> = {
   vietnam: "VN",
   "hong kong": "HK",
 };
+
+export const RETIRED_REGION_CODES: ReadonlySet<string> = new Set([
+  "AN",
+  "BU",
+  "CS",
+  "DD",
+  "FX",
+  "NT",
+  "SU",
+  "TP",
+  "UK",
+  "YD",
+  "YU",
+  "ZR",
+]);
