@@ -1,5 +1,5 @@
-import { COUNTRY_FIELD_NAME, REGION_FIELD_NAME } from "@/constants/countries";
 import { sql } from "drizzle-orm";
+import { COUNTRY_FIELD_NAME, REGION_FIELD_NAME } from "@/constants/countries";
 import type { DealStatus } from "@/constants/dealStatus";
 import { filterToSql } from "@/features/saved-filters/filterAst";
 import { hasStatusCondition } from "@/features/saved-filters/filterFields";

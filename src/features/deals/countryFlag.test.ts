@@ -11,14 +11,14 @@ describe("countryFlag", () => {
   });
 
   it("understands the short names sales people type", () => {
-    expect(countryFlag("UK").flag).toBe("🇬🇧");
-    expect(countryFlag("USA").flag).toBe("🇺🇸");
-    expect(countryFlag("NZ").flag).toBe("🇳🇿");
-    expect(countryFlag("UAE").flag).toBe("🇦🇪");
+    expect(countryFlag("UK")?.flag).toBe("🇬🇧");
+    expect(countryFlag("USA")?.flag).toBe("🇺🇸");
+    expect(countryFlag("NZ")?.flag).toBe("🇳🇿");
+    expect(countryFlag("UAE")?.flag).toBe("🇦🇪");
   });
 
   it("accepts a two-letter country code", () => {
-    expect(countryFlag("in").flag).toBe("🇮🇳");
+    expect(countryFlag("in")?.flag).toBe("🇮🇳");
   });
 
   it("keeps a region that is not a country as text with no flag", () => {
