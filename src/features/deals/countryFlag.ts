@@ -18,19 +18,21 @@ function nameKeys(name: string): string[] {
   return [lower, match[1] ?? "", match[2] ?? ""].filter((key) => key !== "");
 }
 
+function allRegionCodes(): string[] {
+  return [...ALPHABET].flatMap((first) => [...ALPHABET].map((second) => `${first}${second}`));
+}
+
+function indexRegion(index: Map<string, string>, names: Intl.DisplayNames, code: string): void {
+  if (RETIRED_REGION_CODES.has(code)) return;
+  const name = names.of(code);
+  if (name === undefined || name === code) return;
+  for (const key of nameKeys(name)) if (!index.has(key)) index.set(key, code);
+}
+
 function buildNameIndex(): Map<string, string> {
   const names = new Intl.DisplayNames(["en"], { type: "region" });
   const index = new Map<string, string>();
-  for (const first of ALPHABET) {
-    for (const second of ALPHABET) {
-      const code = `${first}${second}`;
-      if (RETIRED_REGION_CODES.has(code)) continue;
-      const name = names.of(code);
-      if (name !== undefined && name !== code) {
-        for (const key of nameKeys(name)) if (!index.has(key)) index.set(key, code);
-      }
-    }
-  }
+  for (const code of allRegionCodes()) indexRegion(index, names, code);
   for (const [alias, code] of Object.entries(COUNTRY_ALIASES)) index.set(alias, code);
   return index;
 }
