@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/formatCurrency";
 import { cn } from "@/lib/utils";
 import type { ActivityState } from "./cardIndicators";
 import { activityState, activityTooltip, rottingState } from "./cardIndicators";
+import { countryFlag } from "./countryFlag";
 import { DealStatusBadge } from "./DealStatusBadge";
 import type { BoardCard } from "./dealRepo";
 
@@ -67,6 +68,7 @@ export function DealCard(props: DealCardProps): React.ReactNode {
   const rot = rottingState(card.stageEnteredAt, closed ? null : rottingDays, now);
 
   const primary = card.title;
+  const country = countryFlag(card.country);
   const descriptionLine =
     orgName !== null && personName !== null
       ? [orgName, personName].join(STRINGS.contactSeparator)
@@ -100,6 +102,15 @@ export function DealCard(props: DealCardProps): React.ReactNode {
         {card.value !== null && (
           <span className="font-semibold tabular-nums text-foreground">
             {formatCurrency(card.value, currency)}
+          </span>
+        )}
+        {country !== null && (
+          <span
+            data-testid="deal-card-country"
+            className="inline-flex min-w-0 items-center gap-1 truncate text-muted-foreground"
+          >
+            {country.flag !== null && <span aria-hidden="true">{country.flag}</span>}
+            {country.label}
           </span>
         )}
         {labels.map((label) => (

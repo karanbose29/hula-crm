@@ -1,3 +1,4 @@
+import { COUNTRY_FIELD_NAME, REGION_FIELD_NAME } from "@/constants/countries";
 import { sql } from "drizzle-orm";
 import type { DealStatus } from "@/constants/dealStatus";
 import { filterToSql } from "@/features/saved-filters/filterAst";
@@ -51,6 +52,7 @@ export interface BoardCard {
   ownerAvatarUrl?: string | null;
   personName?: string | null;
   orgName?: string | null;
+  country?: string | null;
   nextActivityAt: Date | null;
   nextActivityTitle?: string | null;
   lastActivityAt: Date | null;
@@ -89,6 +91,18 @@ export async function getBoardColumns(
       u.avatar_url      AS "ownerAvatarUrl",
       pe.name           AS "personName",
       o.name            AS "orgName",
+      COALESCE(
+        NULLIF(TRIM(pe.custom_fields ->> (
+          SELECT f.key FROM custom_field_defs f
+          WHERE f.target_entity = 'person' AND f.name = ${COUNTRY_FIELD_NAME} AND f.archived_at IS NULL
+          ORDER BY f.created_at LIMIT 1
+        )), ''),
+        NULLIF(TRIM(d.custom_fields ->> (
+          SELECT f.key FROM custom_field_defs f
+          WHERE f.target_entity = 'deal' AND f.name = ${REGION_FIELD_NAME} AND f.archived_at IS NULL
+          ORDER BY f.created_at LIMIT 1
+        )), '')
+      )                 AS "country",
       d.next_activity_at   AS "nextActivityAt",
       na.subject           AS "nextActivityTitle",
       d.last_activity_at   AS "lastActivityAt",
