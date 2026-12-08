@@ -56,3 +56,17 @@ export const WHATSAPP_MEDIA_TYPES: Readonly<Record<string, string>> = {
   contactMessage: "contact",
   locationMessage: "location",
 };
+
+export const WHATSAPP_DROP_REASONS = [
+  "group",
+  "broadcast",
+  "hiddenId",
+  "invalidNumber",
+  "ignoredType",
+  "malformed",
+  "notContact",
+] as const;
+export type WhatsappDropReason = (typeof WHATSAPP_DROP_REASONS)[number];
+export const WHATSAPP_GROUP_JID_SUFFIX = "@g.us";
+export const WHATSAPP_BROADCAST_JID_SUFFIX = "@broadcast";
+export const WHATSAPP_HIDDEN_JID_SUFFIX = "@lid";

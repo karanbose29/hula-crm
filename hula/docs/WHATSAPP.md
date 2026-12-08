@@ -31,6 +31,13 @@ contact; everything else is dropped on arrival and never stored.
 - Messages sent from the phone are credited to the device owner set with
   `whatsapp.sh owner`. Without an owner they show as "WhatsApp (unknown sender)".
 
+## Why messages were dropped
+
+Each webhook call logs one line with counts only, never numbers or text:
+`whatsapp webhook stored=N group=N broadcast=N hiddenId=N invalidNumber=N ignoredType=N malformed=N notContact=N`.
+Read them with `dc logs app | grep "whatsapp webhook"`. `notContact` means the number is on no
+CRM contact; `hiddenId` means WhatsApp sent a hidden id with no phone number.
+
 ## Turning it on (server, as root)
 
 Each step changes production, so each waits for Karan's yes.

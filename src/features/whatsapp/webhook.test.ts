@@ -7,12 +7,12 @@ import { handleWhatsappWebhook } from "./webhook";
 const TOKEN = "t".repeat(40);
 const signal = new AbortController().signal;
 
-function body(id = "W1") {
+function body(id = "W1", remoteJid = "15551230000@s.whatsapp.net") {
   return JSON.stringify({
     event: "messages.upsert",
     instance: "hula-test",
     data: {
-      key: { remoteJid: "15551230000@s.whatsapp.net", fromMe: false, id },
+      key: { remoteJid, fromMe: false, id },
       message: { conversation: "From the webhook" },
       messageTimestamp: 1796000000,
     },
@@ -83,7 +83,19 @@ describe("handleWhatsappWebhook", () => {
         { expected: TOKEN, given: TOKEN, raw: body() },
         signal,
       );
-      expect(r).toEqual({ status: 200, body: { stored: 1, skipped: 0 } });
+      expect(r).toEqual({ status: 200, body: { stored: 1, dropped: {} } });
+    });
+  });
+
+  it("counts a message from someone who is not a contact as dropped", async () => {
+    await withTestDb(async (db) => {
+      await seedScenario(db);
+      const r = await handleWhatsappWebhook(
+        db,
+        { expected: TOKEN, given: TOKEN, raw: body("W2", "15559990000@s.whatsapp.net") },
+        signal,
+      );
+      expect(r).toEqual({ status: 200, body: { stored: 0, dropped: { notContact: 1 } } });
     });
   });
 });

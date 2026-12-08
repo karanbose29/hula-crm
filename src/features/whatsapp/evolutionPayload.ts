@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
+  WHATSAPP_BROADCAST_JID_SUFFIX,
   WHATSAPP_EVENT_SET,
   WHATSAPP_EVENT_UPSERT,
+  WHATSAPP_GROUP_JID_SUFFIX,
+  WHATSAPP_HIDDEN_JID_SUFFIX,
   WHATSAPP_MEDIA_TYPES,
   WHATSAPP_SKIPPED_MESSAGE_TYPES,
+  type WhatsappDropReason,
 } from "@/constants/whatsapp";
 import { err, ok, type Result } from "@/types/result";
+import { addDrop, type DropCounts } from "./dropCounts";
 import { jidToE164 } from "./jid";
 import { messageContent } from "./messageContent";
 
@@ -22,6 +27,11 @@ export interface ParsedWhatsappMessage {
   source: string | null;
   occurredAt: Date;
   rawSha256: string;
+}
+
+export interface ParsedWebhook {
+  messages: ParsedWhatsappMessage[];
+  dropped: DropCounts;
 }
 
 const envelopeSchema = z.object({
@@ -73,20 +83,27 @@ function contactNumber(m: RawMessage): { jid: string; e164: string } | null {
   return null;
 }
 
+function unmatchedReason(jid: string): WhatsappDropReason {
+  if (jid.endsWith(WHATSAPP_GROUP_JID_SUFFIX)) return "group";
+  if (jid.endsWith(WHATSAPP_BROADCAST_JID_SUFFIX)) return "broadcast";
+  if (jid.endsWith(WHATSAPP_HIDDEN_JID_SUFFIX)) return "hiddenId";
+  return "invalidNumber";
+}
+
 function messageKind(m: RawMessage): string | null {
   if (m.messageType != null) return m.messageType;
   const keys = Object.keys(m.message ?? {});
   return keys[0] ?? null;
 }
 
-function toParsed(instance: string, raw: unknown): ParsedWhatsappMessage | null {
+function toParsed(instance: string, raw: unknown): ParsedWhatsappMessage | WhatsappDropReason {
   const parsed = messageSchema.safeParse(raw);
-  if (!parsed.success) return null;
+  if (!parsed.success) return "malformed";
   const m = parsed.data;
   const kind = messageKind(m);
-  if (kind !== null && SKIPPED.has(kind)) return null;
+  if (kind !== null && SKIPPED.has(kind)) return "ignoredType";
   const contact = contactNumber(m);
-  if (contact === null) return null;
+  if (contact === null) return unmatchedReason(m.key.remoteJid);
   const content = messageContent(m.message ?? {});
   return {
     instance,
@@ -103,7 +120,7 @@ function toParsed(instance: string, raw: unknown): ParsedWhatsappMessage | null 
   };
 }
 
-export function parseEvolutionWebhook(body: unknown): Result<ParsedWhatsappMessage[], string> {
+export function parseEvolutionWebhook(body: unknown): Result<ParsedWebhook, string> {
   const envelope = envelopeSchema.safeParse(body);
   if (!envelope.success) return err("not an Evolution webhook");
   const { instance, data } = envelope.data;
@@ -111,10 +128,11 @@ export function parseEvolutionWebhook(body: unknown): Result<ParsedWhatsappMessa
   let items: unknown[] = [];
   if (event === WHATSAPP_EVENT_UPSERT) items = Array.isArray(data) ? data : [data];
   else if (event === WHATSAPP_EVENT_SET) items = historyItems(data);
-  const out: ParsedWhatsappMessage[] = [];
+  const out: ParsedWebhook = { messages: [], dropped: {} };
   for (const item of items) {
     const parsed = toParsed(instance, item);
-    if (parsed !== null) out.push(parsed);
+    if (typeof parsed === "string") addDrop(out.dropped, parsed);
+    else out.messages.push(parsed);
   }
   return ok(out);
 }
