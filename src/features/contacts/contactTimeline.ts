@@ -9,6 +9,8 @@ import {
 } from "@/features/deal-workspace/historyTimeline";
 import type { PermSetUser } from "@/features/permissions/effective";
 import { assertReferenceVisible } from "@/features/permissions/referenceCheck";
+import { mergeWhatsappItems } from "@/features/whatsapp/timelineItems";
+import { listPersonWhatsapp } from "@/features/whatsapp/timelineReads";
 import { toRefActor } from "./actorAdapters";
 
 export interface ContactTimelineResult {
@@ -56,5 +58,7 @@ export async function contactTimeline(
   );
   signal.throwIfAborted();
 
-  return { items: buildHistoryTimeline(activityItems, changelog, noteItems) };
+  const whatsapp = entityType === "person" ? await listPersonWhatsapp(db, entityId, signal) : [];
+  const items = buildHistoryTimeline(activityItems, changelog, noteItems);
+  return { items: mergeWhatsappItems(items, whatsapp) };
 }

@@ -1,0 +1,59 @@
+# WhatsApp sync
+
+One WhatsApp number (Karan's) is linked to the CRM as a WhatsApp "Linked device", the same
+way WhatsApp Web is linked. The Evolution gateway holds that link and posts each message to
+the CRM. The CRM keeps a message only when the other person's number belongs to a CRM
+contact; everything else is dropped on arrival and never stored.
+
+## What is stored, and where it shows
+
+- Messages to and from CRM contacts, matched by phone number (E.164) through
+  `person_phone_index`. The index follows every create and edit of a contact's phone numbers
+  (database trigger `persons_sync_phone_index`, migration 0094).
+- A number shared by two or more contacts is stored as `ambiguous`, with no contact, and is
+  not shown on any page.
+- Each matched message is linked to the contact's open deals at the time it arrives.
+- Messages show on the contact's timeline and on the timeline of each linked deal.
+- Groups, status updates, reactions and edits are ignored. Media is recorded by type only
+  (for example `[image]`), never downloaded.
+- When the phone is first linked, WhatsApp sends recent history (not the full archive,
+  `syncFullHistory: false`). It goes through the same filter.
+- Evolution itself stores no messages, chats or contacts (`DATABASE_SAVE_*` all `false`).
+
+## How the pieces connect
+
+- Evolution runs under the compose profile `whatsapp`, off by default.
+- It posts `messages.upsert` and `messages.set` to `http://app:3000/api/whatsapp/webhook`
+  on the internal `whatsapp` network, with the header `x-hula-webhook-token`.
+- The app refuses any request without the token (`WHATSAPP_WEBHOOK_TOKEN` in
+  `/opt/hula-crm/.env`) and the edge proxy answers 404 for `/api/whatsapp/*`, so the
+  webhook cannot be reached from the internet.
+- Messages sent from the phone are credited to the device owner set with
+  `whatsapp.sh owner`. Without an owner they show as "WhatsApp (unknown sender)".
+
+## Turning it on (server, as root)
+
+Each step changes production, so each waits for Karan's yes.
+
+1. Add the webhook token to `/opt/hula-crm/.env` if it is not there yet:
+   `grep -q '^WHATSAPP_WEBHOOK_TOKEN=.' /opt/hula-crm/.env || echo "WHATSAPP_WEBHOOK_TOKEN=$(openssl rand -hex 32)" >> /opt/hula-crm/.env`
+2. Pin the Evolution image by digest: pull the chosen release, then set
+   `EVOLUTION_IMAGE=evoapicloud/evolution-api@sha256:...` in `/opt/hula-crm/.env`.
+3. Release the app so it reads the token, then start the gateway:
+   `/opt/hula-crm/app/hula/deploy/crm/dc --profile whatsapp up -d evolution`
+4. `whatsapp.sh create`, then `whatsapp.sh owner karan@...` (the CRM user's email).
+5. `whatsapp.sh qr` saves a QR code to `/opt/hula-crm/state/whatsapp-qr.png`. On the
+   phone: WhatsApp, Settings, Linked devices, Link a device, scan it. The code expires in
+   about a minute; run `qr` again for a fresh one.
+6. `whatsapp.sh status` prints `open` once linked.
+
+## Turning it off
+
+`whatsapp.sh logout` unlinks the device (it also disappears from the phone's Linked devices
+list), then `dc stop evolution`. Stored messages stay in the CRM.
+
+## Risk
+
+Evolution uses WhatsApp's linked-device protocol, which WhatsApp does not offer for business
+integrations. WhatsApp can restrict a number it sees used this way. Karan accepted this risk
+for his own number on 2026-12-08.

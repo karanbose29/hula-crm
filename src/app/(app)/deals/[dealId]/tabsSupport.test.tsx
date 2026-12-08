@@ -8,6 +8,7 @@ vi.mock("@/lib/trpc-client", () => ({
   trpc: {
     brevo: { list: { useQuery: () => ({ data: undefined }) } },
     xDms: { dealConversations: { useQuery: () => ({ data: undefined }) } },
+    whatsapp: { dealMessages: { useQuery: () => ({ data: undefined }) } },
     files: { listForEntity: { useQuery: () => ({ data: [] }) } },
     collaboration: {
       listNotes: { useQuery: () => ({ data: [] }) },

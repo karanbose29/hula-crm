@@ -26,3 +26,33 @@ export type WhatsappMatchStatus = (typeof WHATSAPP_MATCH_STATUSES)[number];
 
 export const WHATSAPP_INBOUND_ACTOR_LABEL = "WhatsApp inbound";
 export const WHATSAPP_MAX_MEDIA_BYTES = 26214400;
+
+export const WHATSAPP_PERSONAL_JID_SUFFIX = "@s.whatsapp.net";
+export const WHATSAPP_EVENT_UPSERT = "messages.upsert";
+export const WHATSAPP_EVENT_SET = "messages.set";
+export const WHATSAPP_WEBHOOK_TOKEN_HEADER = "x-hula-webhook-token";
+export const WHATSAPP_WEBHOOK_MAX_BYTES = 20 * 1024 * 1024;
+export const WHATSAPP_TIMELINE_LIMIT = 200;
+export const WHATSAPP_HISTORY_ID_PREFIX = "whatsapp:";
+export const WHATSAPP_PHONE_SOURCES = ["android", "ios"] as const;
+export const WHATSAPP_UNIDENTIFIED_SENDER_LABEL = "WhatsApp (unknown sender)";
+
+export const WHATSAPP_SKIPPED_MESSAGE_TYPES = [
+  "protocolMessage",
+  "reactionMessage",
+  "senderKeyDistributionMessage",
+  "pollUpdateMessage",
+  "editedMessage",
+  "messageContextInfo",
+] as const;
+
+export const WHATSAPP_MEDIA_TYPES: Readonly<Record<string, string>> = {
+  imageMessage: "image",
+  videoMessage: "video",
+  audioMessage: "audio",
+  documentMessage: "document",
+  documentWithCaptionMessage: "document",
+  stickerMessage: "sticker",
+  contactMessage: "contact",
+  locationMessage: "location",
+};

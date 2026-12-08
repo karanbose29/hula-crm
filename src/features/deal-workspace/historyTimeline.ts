@@ -10,6 +10,7 @@ import type { DraftSummary } from "@/features/email/draftRepo";
 import type { EmailTimelineMessage } from "@/features/email/entityMessageReads";
 import type { SupportConversationSummary, SupportScope } from "@/features/intercom/supportTypes";
 import type { DealXConversation } from "@/features/x-dms/dealTypes";
+import type { WhatsappTimelineMessage } from "@/types/whatsapp";
 import { formatChangeLabel, formatValue } from "./changeLabel";
 
 export { formatChangeLabel } from "./changeLabel";
@@ -51,7 +52,8 @@ export type HistoryItem =
       at: Date;
       conversation: DealXConversation;
       dealId: string;
-    };
+    }
+  | { kind: "whatsapp"; id: string; at: Date; message: WhatsappTimelineMessage };
 
 export interface NoteItem {
   id: string;
