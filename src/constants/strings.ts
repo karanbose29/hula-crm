@@ -6,7 +6,7 @@ import { SETTINGS_STRINGS } from "./settingsStrings";
 import { SUPPORT_STRINGS } from "./supportStrings";
 
 export const STRINGS = {
-  app: { name: "Warpdrive" },
+  app: { name: "Hula CRM", logo: "/brand/hula-wordmark.png" },
   nav: {
     pipeline: "Pipeline",
     leads: "Leads",

@@ -4,6 +4,7 @@ import { STRINGS } from "@/constants/strings";
 import { NotificationsBell } from "@/features/notifications/ui/NotificationsBell";
 import { GlobalAddMenu } from "@/features/quick-add/GlobalAddMenu";
 import type { Appearance } from "@/features/theme/appearance";
+import { BrandMark } from "./BrandMark";
 import { SearchTrigger } from "./SearchTrigger";
 import { UserMenu } from "./UserMenu";
 
@@ -23,9 +24,9 @@ export function TopBar({
       <Link
         href="/pipeline"
         aria-label={`${STRINGS.app.name} home`}
-        className="w-44 shrink-0 text-base font-semibold tracking-tight transition-opacity hover:opacity-80"
+        className="flex w-44 shrink-0 items-center transition-opacity hover:opacity-80"
       >
-        {STRINGS.app.name}
+        <BrandMark />
       </Link>
       <div className="mx-auto flex w-full max-w-lg items-center gap-2">
         <search className="min-w-0 flex-1">
