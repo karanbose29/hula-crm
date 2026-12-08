@@ -4,8 +4,8 @@ import { STRINGS } from "@/constants/strings";
 import { NotificationsBell } from "@/features/notifications/ui/NotificationsBell";
 import { GlobalAddMenu } from "@/features/quick-add/GlobalAddMenu";
 import type { Appearance } from "@/features/theme/appearance";
-import { SearchTrigger } from "./SearchTrigger";
 import { BrandMark } from "./BrandMark";
+import { SearchTrigger } from "./SearchTrigger";
 import { UserMenu } from "./UserMenu";
 
 export function TopBar({
