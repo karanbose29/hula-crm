@@ -1,5 +1,6 @@
 export const DEAL_WORD = /(?<![\p{L}\p{N}])deals?(?![\p{L}\p{N}])/giu;
-export const TITLE_SEPARATOR = /(\s*[|,/]\s*|\s+[-\u2013\u2014:]\s+|\s+[-\u2013\u2014]|[-\u2013\u2014]\s+)/;
+export const TITLE_SEPARATOR =
+  /(\s*[|,/]\s*|\s+[-\u2013\u2014:]\s+|\s+[-\u2013\u2014]|[-\u2013\u2014]\s+)/;
 export const BRACKETED_PART = /\s*\(([^()]*)\)/g;
 export const EDGE_PUNCTUATION = /^[\s\-\u2013\u2014|,/:&]+|[\s\-\u2013\u2014|,/:&]+$/g;
 export const TRAILING_COUNTRY_MAX_WORDS = 3;
