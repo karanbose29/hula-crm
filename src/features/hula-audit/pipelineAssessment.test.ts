@@ -74,21 +74,29 @@ describe("assessPipeline", () => {
     expect(a.mixedSubPipelines).toBe(true);
   });
 
-  it("falls back to stage evidence and flags order, missing stages and renamed stages", () => {
+  it("does not match a pipeline whose deals carry no sub-pipeline value, even when stages agree", () => {
     const a = assessPipeline(
-      pipeline("Vendor (import)", [
-        crmStage("Sampling", 0, { deals: counts({ open: 2 }) }),
-        crmStage("Qualification", 1, { deals: counts({ open: 3 }) }),
-        crmStage("Closed Won", 2, { deals: counts({ won: 1, open: 1 }) }),
-        crmStage("Imported", 3, { deals: counts({ open: 4 }) }),
-      ]),
+      pipeline("Trade Standard", [crmStage("Quote Sent", 0, { deals: counts({ open: 2 }) })]),
       subs,
     );
-    expect(a.chosen).toEqual({
-      subPipeline: "Trade Standard",
-      teamPipeline: "Trade",
-      basis: "stages",
-    });
+    expect(a.chosen).toBeNull();
+    expect(a.candidates.find((c) => c.subPipeline === "Trade Standard")?.stagesMatched).toBe(1);
+  });
+
+  it("flags order, missing stages and renamed stages against the chosen sub-pipeline", () => {
+    const a = assessPipeline(
+      pipeline(
+        "Vendor (import)",
+        [
+          crmStage("Sampling", 0, { deals: counts({ open: 2 }) }),
+          crmStage("Qualification", 1, { deals: counts({ open: 3 }) }),
+          crmStage("Closed Won", 2, { deals: counts({ won: 1, open: 1 }) }),
+          crmStage("Imported", 3, { deals: counts({ open: 4 }) }),
+        ],
+        { "Trade Standard": 11 },
+      ),
+      subs,
+    );
     expect(a.orderMatchesBigin).toBe(false);
     expect(a.missingBiginStages).toEqual(["Quote Sent", "Follow-up-A", "Closed Lost"]);
     expect(a.dealsInRenamedStages).toBe(3);
