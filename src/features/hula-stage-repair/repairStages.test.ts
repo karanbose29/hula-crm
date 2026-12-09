@@ -61,11 +61,13 @@ beforeAll(async () => {
     stageEnteredAt: ENTERED,
     customFields: { sub_pipeline: "Trade Standard" },
   });
-  await h.db.insert(s.deals).values([
-    deal(pipelineId, trade.stages[0]?.id, "open"),
-    deal(pipelineId, trade.stages[1]?.id, "lost"),
-    deal(otherPipelineId, other.stages[1]?.id, "open"),
-  ]);
+  await h.db
+    .insert(s.deals)
+    .values([
+      deal(pipelineId, trade.stages[0]?.id, "open"),
+      deal(pipelineId, trade.stages[1]?.id, "lost"),
+      deal(otherPipelineId, other.stages[1]?.id, "open"),
+    ]);
 });
 
 afterAll(async () => {
@@ -115,9 +117,11 @@ describe("repairStages", () => {
   it("rolls the repair back exactly, and a second rollback changes nothing", async () => {
     const r = await repairStages(h.db, defs, { pipelineName: "Trade", apply: false }, signal());
     expect(r.ok && r.value.plan.ops).toEqual([]);
-    const [log] = await h.db.execute<{ run: string }>(
-      sql`select new_value ->> 'run' as run from change_logs where new_value ->> 'source' = 'bigin_stage_repair' limit 1`,
-    ).then((x) => x.rows);
+    const [log] = await h.db
+      .execute<{ run: string }>(
+        sql`select new_value ->> 'run' as run from change_logs where new_value ->> 'source' = 'bigin_stage_repair' limit 1`,
+      )
+      .then((x) => x.rows);
     const runId = log?.run ?? "";
     const dealsBefore = await dealState();
     const back = await rollbackRepair(h.db, runId, signal());

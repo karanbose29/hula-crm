@@ -37,20 +37,28 @@ async function planFor(
   const [id] = ids;
   if (ids.length !== 1 || id === undefined) {
     return err(
-      new AppError(ERROR_IDS.HULA_REPAIR_PIPELINE_AMBIGUOUS, "pipeline name must match one pipeline", {
-        pipelineName,
-        matches: ids.length,
-      }),
+      new AppError(
+        ERROR_IDS.HULA_REPAIR_PIPELINE_AMBIGUOUS,
+        "pipeline name must match one pipeline",
+        {
+          pipelineName,
+          matches: ids.length,
+        },
+      ),
     );
   }
   const current = await loadCurrentPipeline(tx, id, lock, signal);
   const outcome = planStageRepair(current, flattenSubPipelines(defs));
   if (!outcome.ok) {
     return err(
-      new AppError(ERROR_IDS.HULA_REPAIR_UNRESOLVED, "pipeline left unchanged: mapping unresolved", {
-        pipelineName,
-        unresolved: outcome.unresolved,
-      }),
+      new AppError(
+        ERROR_IDS.HULA_REPAIR_UNRESOLVED,
+        "pipeline left unchanged: mapping unresolved",
+        {
+          pipelineName,
+          unresolved: outcome.unresolved,
+        },
+      ),
     );
   }
   return ok(outcome.plan);

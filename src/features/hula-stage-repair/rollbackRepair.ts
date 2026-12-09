@@ -37,9 +37,12 @@ interface LoggedChange {
 async function undoCreated(tx: Tx, c: LoggedChange, rollbackRun: string): Promise<Outcome> {
   const [stage] = await tx.select().from(stages).where(eq(stages.id, c.stageId)).for("update");
   if (stage === undefined) return ALREADY;
-  if (await stageHasDeals(tx, c.stageId)) return conflict(`stage "${stage.name}" now holds deals; kept`);
+  if (await stageHasDeals(tx, c.stageId))
+    return conflict(`stage "${stage.name}" now holds deals; kept`);
   await tx.delete(stages).where(eq(stages.id, c.stageId));
-  await tx.insert(changeLogs).values(logRow(c.stageId, "deleted", rollbackRun, ROLLBACK_SOURCE, stage, null));
+  await tx
+    .insert(changeLogs)
+    .values(logRow(c.stageId, "deleted", rollbackRun, ROLLBACK_SOURCE, stage, null));
   return RESTORED;
 }
 
@@ -48,13 +51,19 @@ async function undoField(tx: Tx, c: LoggedChange, rollbackRun: string): Promise<
   if (stage === undefined) return conflict(`stage ${c.stageId} no longer exists`);
   const current = c.field === "order" ? stage.order : stage.closesAs;
   if (current === c.from) return ALREADY;
-  if (current !== c.to) return conflict(`stage "${stage.name}" ${c.field} changed since the repair; kept`);
+  if (current !== c.to)
+    return conflict(`stage "${stage.name}" ${c.field} changed since the repair; kept`);
   const patch =
     c.field === "order"
       ? { order: c.from as number }
       : { closesAs: c.from as typeof stage.closesAs };
-  await tx.update(stages).set({ ...patch, updatedAt: new Date() }).where(eq(stages.id, c.stageId));
-  await tx.insert(changeLogs).values(logRow(c.stageId, c.field, rollbackRun, ROLLBACK_SOURCE, c.to, c.from));
+  await tx
+    .update(stages)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(stages.id, c.stageId));
+  await tx
+    .insert(changeLogs)
+    .values(logRow(c.stageId, c.field, rollbackRun, ROLLBACK_SOURCE, c.to, c.from));
   return RESTORED;
 }
 
@@ -87,7 +96,9 @@ export async function rollbackRepair(
     const changes = await loggedChanges(tx, runId);
     signal.throwIfAborted();
     if (changes.length === 0) {
-      return err(new AppError(ERROR_IDS.HULA_REPAIR_RUN_NOT_FOUND, "no repair run with that id", { runId }));
+      return err(
+        new AppError(ERROR_IDS.HULA_REPAIR_RUN_NOT_FOUND, "no repair run with that id", { runId }),
+      );
     }
     const summary: RollbackSummary = {
       runId,

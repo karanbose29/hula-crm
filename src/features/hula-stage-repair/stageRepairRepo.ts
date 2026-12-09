@@ -15,7 +15,11 @@ export interface LogValue {
   value: unknown;
 }
 
-export async function findPipelineIds(tx: Tx, name: string, signal: AbortSignal): Promise<string[]> {
+export async function findPipelineIds(
+  tx: Tx,
+  name: string,
+  signal: AbortSignal,
+): Promise<string[]> {
   const rows = await tx
     .select({ id: pipelines.id })
     .from(pipelines)
@@ -56,7 +60,14 @@ export async function loadCurrentPipeline(
   };
 }
 
-export function logRow(stageId: string, field: string, run: string, source: string, from: unknown, to: unknown) {
+export function logRow(
+  stageId: string,
+  field: string,
+  run: string,
+  source: string,
+  from: unknown,
+  to: unknown,
+) {
   return {
     entityType: "stage",
     entityId: stageId,
@@ -99,6 +110,10 @@ export async function applyOps(
 }
 
 export async function stageHasDeals(tx: Tx, stageId: string): Promise<boolean> {
-  const rows = await tx.select({ id: deals.id }).from(deals).where(eq(deals.stageId, stageId)).limit(1);
+  const rows = await tx
+    .select({ id: deals.id })
+    .from(deals)
+    .where(eq(deals.stageId, stageId))
+    .limit(1);
   return rows.length > 0;
 }

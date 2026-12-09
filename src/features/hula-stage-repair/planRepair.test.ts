@@ -5,14 +5,22 @@ import { type CurrentPipeline, type CurrentStage, planStageRepair } from "./plan
 
 const subs = flattenSubPipelines(syntheticDefinitions());
 
-const stage = (id: string, name: string, order: number, closesAs: CurrentStage["closesAs"] = null) => ({
+const stage = (
+  id: string,
+  name: string,
+  order: number,
+  closesAs: CurrentStage["closesAs"] = null,
+) => ({
   id,
   name,
   order,
   closesAs,
 });
 
-const pipeline = (stages: CurrentStage[], subValues: Record<string, number> = { "Trade Standard": 5 }) =>
+const pipeline = (
+  stages: CurrentStage[],
+  subValues: Record<string, number> = { "Trade Standard": 5 },
+) =>
   ({
     id: "p",
     name: "Trade",
@@ -54,7 +62,12 @@ describe("planStageRepair", () => {
   it("leaves a closed stage that Bigin counts as won but is not named Closed Won unset, for review", () => {
     const r = planStageRepair(pipeline([stage("x", "Closed Parked", 0)], { Suppliers: 5 }), subs);
     if (!r.ok) throw new TypeError(r.unresolved.join("; "));
-    expect(r.plan.ops).toContainEqual({ kind: "create", name: "Closed Won", order: 2, closesAs: "won" });
+    expect(r.plan.ops).toContainEqual({
+      kind: "create",
+      name: "Closed Won",
+      order: 2,
+      closesAs: "won",
+    });
     expect(r.plan.ops.some((o) => o.kind === "set_closes_as")).toBe(false);
     expect(r.plan.review).toEqual([
       'Bigin counts "Closed Parked" as won; its won/lost setting is left unset for review',

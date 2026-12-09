@@ -74,10 +74,17 @@ function opsFor(p: CurrentPipeline, sub: BiginSubPipeline, review: string[]): St
   return sub.stages.flatMap((b, to): StageOp[] => {
     const closesAs = intendedClosesAs(b, review);
     const current = byName.get(b.display_value);
-    if (current === undefined) return [{ kind: "create", name: b.display_value, order: to, closesAs }];
+    if (current === undefined)
+      return [{ kind: "create", name: b.display_value, order: to, closesAs }];
     const ops: StageOp[] = [];
     if (current.order !== to)
-      ops.push({ kind: "reorder", stageId: current.id, name: current.name, from: current.order, to });
+      ops.push({
+        kind: "reorder",
+        stageId: current.id,
+        name: current.name,
+        from: current.order,
+        to,
+      });
     if (current.closesAs !== closesAs)
       ops.push({
         kind: "set_closes_as",
