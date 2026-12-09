@@ -1,6 +1,8 @@
 export const PRODUCT_TYPE_FIELD_NAME = "Product type";
 export const PRODUCT_TYPE_FIELD_KEY = "product_type";
 export const PRODUCT_TYPE_CARD_LIMIT = 1;
+export const PRODUCT_TYPE_MISSING_ICON = "⚠️";
+export const PRODUCT_TYPE_MISSING_LABEL = "Product type unknown";
 export const TSHIRT_PHRASE = /\b(?:t|tee)[- ]?shirts?\b/gi;
 export const TSHIRT_TOKEN = " tshirt ";
 
@@ -66,5 +68,7 @@ export const PRODUCT_TYPES: readonly ProductTypeDef[] = [
     keywords: /\blingerie\b|\bunderwear\b|\bbras?\b/i,
   },
   { id: "merch", label: "Merchandise", icon: "🎁", keywords: /\bmerch/i },
+  { id: "multiple", label: "Multiple", icon: "🧩", keywords: null },
+  { id: "none", label: "Not a product deal", icon: "🚫", keywords: null },
   { id: "other", label: "Other", icon: "📦", keywords: null },
 ];

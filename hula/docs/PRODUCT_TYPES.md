@@ -3,7 +3,11 @@
 Every deal has a "Product type" field: a pick-list that allows more than one choice (for
 example T-shirts and Dresses going to the same vendor). It shows on the add-deal form and on
 the deal page. The board card shows the first one with its icon, next to the amount and the
-country flag, and "+N" when there are more.
+country flag, and "+N" when there are more. "Multiple" is for large groups that buy across
+several categories, and "Not a product deal" is for investors, consultants and similar contacts.
+
+A buyer deal outside the Course pipelines with no product type shows an amber
+"Product type unknown" flag on its card until someone picks one.
 
 The list and icons live in `src/constants/productTypes.ts`. Adding a type there and running the
 setup again adds it to the pick-list.
