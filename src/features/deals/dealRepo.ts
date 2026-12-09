@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { COUNTRY_FIELD_NAME, REGION_FIELD_NAME } from "@/constants/countries";
 import type { DealStatus } from "@/constants/dealStatus";
+import { PRODUCT_TYPE_SKIPPED_PIPELINE_PREFIX } from "@/constants/productTypeSetup";
 import { PRODUCT_TYPE_FIELD_NAME } from "@/constants/productTypes";
 import { filterToSql } from "@/features/saved-filters/filterAst";
 import { hasStatusCondition } from "@/features/saved-filters/filterFields";
@@ -55,6 +56,7 @@ export interface BoardCard {
   orgName?: string | null;
   country?: string | null;
   productTypes?: unknown;
+  productTypeExpected?: boolean;
   nextActivityAt: Date | null;
   nextActivityTitle?: string | null;
   lastActivityAt: Date | null;
@@ -110,6 +112,7 @@ export async function getBoardColumns(
         WHERE f.target_entity = 'deal' AND f.name = ${PRODUCT_TYPE_FIELD_NAME} AND f.archived_at IS NULL
         ORDER BY f.created_at LIMIT 1
       )                 AS "productTypes",
+      (p.record_type = 'buyer' AND lower(p.name) NOT LIKE ${`${PRODUCT_TYPE_SKIPPED_PIPELINE_PREFIX}%`}) AS "productTypeExpected",
       d.next_activity_at   AS "nextActivityAt",
       na.subject           AS "nextActivityTitle",
       d.last_activity_at   AS "lastActivityAt",

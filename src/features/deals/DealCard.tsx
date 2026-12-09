@@ -114,7 +114,7 @@ export function DealCard(props: DealCardProps): React.ReactNode {
             {country.label}
           </span>
         )}
-        <ProductTypeTags raw={card.productTypes} />
+        <ProductTypeTags raw={card.productTypes} expected={card.productTypeExpected === true} />
         {labels.map((label) => (
           <span
             key={label.name}

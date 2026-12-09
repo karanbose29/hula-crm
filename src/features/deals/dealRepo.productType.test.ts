@@ -55,4 +55,31 @@ describe("board card product type", () => {
       expect(byTitle).toEqual({ With: ["caps", "tshirts"], Without: null });
     });
   });
+
+  it("expects a product type on buyer deals outside the Course pipelines only", async () => {
+    await withTestDb(async (db) => {
+      const signal = new AbortController().signal;
+      await db.insert(settings).values({
+        id: true,
+        baseCurrency: "USD",
+        defaultVisibilityLevels: { deal: "all", person: "all", organization: "all" },
+      });
+      const u = await seedUser(db);
+      const expectedOn = async (overrides: { name: string; recordType: "buyer" | "vendor" }) => {
+        const p = await seedPipelineWithStages(db, ["A"], overrides);
+        const stageId = p.stages[0]?.id ?? "";
+        await createDeal(
+          db,
+          admin(u.id),
+          { pipelineId: p.pipeline.id, stageId, title: "D" },
+          signal,
+        );
+        const { cards } = await getBoardColumns(db, admin(u.id), p.pipeline.id, signal);
+        return cards[0]?.productTypeExpected;
+      };
+      expect(await expectedOn({ name: "Sales", recordType: "buyer" })).toBe(true);
+      expect(await expectedOn({ name: "Course leads", recordType: "buyer" })).toBe(false);
+      expect(await expectedOn({ name: "Factories", recordType: "vendor" })).toBe(false);
+    });
+  });
 });
