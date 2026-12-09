@@ -29,7 +29,6 @@ function renderAt(enteredAt: string) {
       card={{ ...baseCard, stageEnteredAt: new Date(enteredAt) }}
       ownerName="A.K."
       personName={null}
-      orgName={null}
       labels={[]}
       rottingDays={6}
       density="comfortable"
@@ -61,7 +60,6 @@ describe("DealCard rot tint", () => {
           card={{ ...baseCard, status, stageEnteredAt: new Date("2026-06-08T00:00:00Z") }}
           ownerName="A.K."
           personName={null}
-          orgName={null}
           labels={[]}
           rottingDays={6}
           density="comfortable"

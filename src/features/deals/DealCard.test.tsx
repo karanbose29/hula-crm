@@ -14,7 +14,6 @@ describe("DealCard status badge", () => {
         card={{ ...baseCard, status }}
         ownerName="A.K."
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -48,7 +47,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName="Jane Roe"
-        orgName="Acme Inc"
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -66,7 +64,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="Ada King"
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -87,7 +84,6 @@ describe("DealCard", () => {
         ownerName="Ada King"
         ownerAvatarUrl="/api/users/u1/avatar?v=1"
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -107,7 +103,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -127,7 +122,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -140,13 +134,12 @@ describe("DealCard", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("leads with the deal title and shows 'org, person' as the description (Pipedrive parity)", () => {
+  it("leads with the deal title and shows only the contact, never the company", () => {
     render(
       <DealCard
-        card={baseCard}
+        card={{ ...baseCard, orgName: "Acme Inc" }}
         ownerName="A.K."
         personName="Jane Roe"
-        orgName="Acme Inc"
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -155,16 +148,16 @@ describe("DealCard", () => {
       />,
     );
     expect(screen.getByText("Acme renewal")).toBeTruthy();
-    expect(screen.getByText("Acme Inc, Jane Roe")).toBeTruthy();
+    expect(screen.getByText("Jane Roe")).toBeTruthy();
+    expect(screen.queryByText(/Acme Inc/)).toBeNull();
   });
 
-  it("shows just the org in the description when there is no person", () => {
+  it("shows no company line when the deal has a company but no contact", () => {
     render(
       <DealCard
-        card={baseCard}
+        card={{ ...baseCard, orgName: "Acme Inc" }}
         ownerName="A.K."
         personName={null}
-        orgName="Acme Inc"
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -173,8 +166,7 @@ describe("DealCard", () => {
       />,
     );
     expect(screen.getByText("Acme renewal")).toBeTruthy();
-    expect(screen.getByText("Acme Inc")).toBeTruthy();
-    expect(screen.queryByText(/Acme Inc,/)).toBeNull();
+    expect(screen.queryByText(/Acme Inc/)).toBeNull();
   });
 
   it("shows just the person in the description when there is no org", () => {
@@ -183,7 +175,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName="Jane Roe"
-        orgName={null}
         labels={[]}
         rottingDays={null}
         density="comfortable"
@@ -201,7 +192,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName="Jane Roe"
-        orgName="Acme Inc"
         labels={[{ name: "Hot", color: "#ef4444" }]}
         rottingDays={null}
         density="comfortable"
@@ -219,7 +209,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName={null}
-        orgName={null}
         labels={[]}
         rottingDays={5}
         density="comfortable"
@@ -237,7 +226,6 @@ describe("DealCard", () => {
         card={baseCard}
         ownerName="A.K."
         personName="Jane Roe"
-        orgName="Acme Inc"
         labels={[]}
         rottingDays={null}
         density="compact"

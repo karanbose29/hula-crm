@@ -42,7 +42,6 @@ function DraggableCard(props: DraggableCardProps): React.ReactNode {
         ownerName={card.ownerName ?? "?"}
         ownerAvatarUrl={card.ownerAvatarUrl}
         personName={card.personName ?? null}
-        orgName={card.orgName ?? null}
         labels={resolveLabels(card.labels)}
         rottingDays={rottingDays}
         density={density}

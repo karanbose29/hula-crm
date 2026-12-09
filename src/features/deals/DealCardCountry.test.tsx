@@ -12,7 +12,6 @@ function renderCard(country: string | null, density: "comfortable" | "compact" =
       card={{ ...baseCard, country }}
       ownerName="A.K."
       personName={null}
-      orgName={null}
       labels={[]}
       rottingDays={null}
       density={density}
