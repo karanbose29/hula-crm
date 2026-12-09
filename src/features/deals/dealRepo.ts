@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { COUNTRY_FIELD_NAME, REGION_FIELD_NAME } from "@/constants/countries";
 import type { DealStatus } from "@/constants/dealStatus";
+import { PRODUCT_TYPE_FIELD_NAME } from "@/constants/productTypes";
 import { filterToSql } from "@/features/saved-filters/filterAst";
 import { hasStatusCondition } from "@/features/saved-filters/filterFields";
 import type { FilterDefinition } from "@/features/saved-filters/schemas";
@@ -53,6 +54,7 @@ export interface BoardCard {
   personName?: string | null;
   orgName?: string | null;
   country?: string | null;
+  productTypes?: unknown;
   nextActivityAt: Date | null;
   nextActivityTitle?: string | null;
   lastActivityAt: Date | null;
@@ -103,6 +105,11 @@ export async function getBoardColumns(
           ORDER BY f.created_at LIMIT 1
         )), '')
       )                 AS "country",
+      d.custom_fields -> (
+        SELECT f.key FROM custom_field_defs f
+        WHERE f.target_entity = 'deal' AND f.name = ${PRODUCT_TYPE_FIELD_NAME} AND f.archived_at IS NULL
+        ORDER BY f.created_at LIMIT 1
+      )                 AS "productTypes",
       d.next_activity_at   AS "nextActivityAt",
       na.subject           AS "nextActivityTitle",
       d.last_activity_at   AS "lastActivityAt",
