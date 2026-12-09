@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import { expect, it } from "vitest";
 
 const entrypoints = [
+  "auditCrm.ts",
   "importCanonical.ts",
   "migrate.ts",
   "seedVendorOnboarding.ts",
