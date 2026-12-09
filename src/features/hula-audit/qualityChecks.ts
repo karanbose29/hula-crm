@@ -5,7 +5,8 @@ export const LONG_DEAL_TITLE_CHARS = 60;
 const liveOrgs = sql`organizations where deleted_at is null`;
 const livePersons = sql`persons where deleted_at is null`;
 const liveDeals = sql`deals where deleted_at is null`;
-const badSpacing = (col: string) => sql.raw(`(${col} <> btrim(${col}) or ${col} ~ '[[:space:]]{2,}')`);
+const badSpacing = (col: string) =>
+  sql.raw(`(${col} <> btrim(${col}) or ${col} ~ '[[:space:]]{2,}')`);
 
 export const QUALITY_CHECKS: Record<string, Record<string, SQL>> = {
   totals: {

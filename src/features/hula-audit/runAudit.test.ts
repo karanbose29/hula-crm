@@ -8,6 +8,8 @@ import { syntheticDefinitions } from "./syntheticBigin";
 
 let h: TestDb;
 
+const READ_ONLY_SQL_TRANSACTION = "25006";
+
 const signal = () => AbortSignal.timeout(60_000);
 
 beforeAll(async () => {
@@ -69,10 +71,11 @@ describe("runAudit", () => {
       inReadOnlyTransaction(h.db, signal(), (tx) =>
         tx.execute(sql`update deals set title = 'changed'`),
       ),
-    ).rejects.toThrow(/read-only transaction/);
-    const [row] = await h.db.select({ n: sql<number>`count(*)::int` }).from(s.deals).where(
-      sql`title = 'changed'`,
-    );
+    ).rejects.toMatchObject({ cause: { code: READ_ONLY_SQL_TRANSACTION } });
+    const [row] = await h.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(s.deals)
+      .where(sql`title = 'changed'`);
     expect(row?.n).toBe(0);
   });
 });

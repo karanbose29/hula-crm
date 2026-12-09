@@ -73,10 +73,7 @@ async function loadSubPipelineValues(
   return out;
 }
 
-export async function loadCrmPipelines(
-  db: Exec,
-  signal: AbortSignal,
-): Promise<CrmPipelineInput[]> {
+export async function loadCrmPipelines(db: Exec, signal: AbortSignal): Promise<CrmPipelineInput[]> {
   const pipelines = await db.execute<PipelineRow>(sql`
     select id, name, record_type::text as record_type, is_archived from pipelines order by "order", name`);
   const stages = await db.execute<StageRow>(sql`

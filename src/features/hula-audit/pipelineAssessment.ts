@@ -172,8 +172,9 @@ export function assessPipeline(
         ? []
         : sub.stages.filter((b) => !seen.has(b.display_value)).map((b) => b.display_value),
     orderMatchesBigin: sub === null ? null : isStrictlyIncreasing(sequences),
-    closesAsMismatches: stages.filter((s) => s.matchKind !== "unknown" && s.closesAs !== s.biginClosesAs)
-      .length,
+    closesAsMismatches: stages.filter(
+      (s) => s.matchKind !== "unknown" && s.closesAs !== s.biginClosesAs,
+    ).length,
     dealsInUnknownStages: stages
       .filter((s) => s.matchKind === "unknown")
       .reduce((n, s) => n + s.deals, 0),
