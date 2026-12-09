@@ -49,6 +49,11 @@ function codeFor(value: string): string | null {
   return null;
 }
 
+export function isCountryName(value: string): boolean {
+  nameIndex ??= buildNameIndex();
+  return nameIndex.has(value.trim().toLowerCase());
+}
+
 function flagOf(code: string): string {
   return String.fromCodePoint(
     ...[...code].map((letter) => REGIONAL_INDICATOR_A + letter.charCodeAt(0) - LETTER_A),

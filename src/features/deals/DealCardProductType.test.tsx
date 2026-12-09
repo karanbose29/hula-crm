@@ -16,7 +16,6 @@ function renderCard(
       card={{ ...baseCard, value: "1200", country: "UK", productTypes, productTypeExpected }}
       ownerName="A.K."
       personName={null}
-      orgName={null}
       labels={[]}
       rottingDays={null}
       density={density}

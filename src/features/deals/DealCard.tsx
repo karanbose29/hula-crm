@@ -12,7 +12,6 @@ import { ProductTypeTags } from "./ProductTypeTags";
 
 const STRINGS = {
   roledescription: "draggable deal card",
-  contactSeparator: ", ",
   activityCircle: {
     upcoming: "bg-scheduled text-scheduled-foreground",
     today: "bg-action text-action-foreground",
@@ -38,7 +37,6 @@ interface DealCardProps {
   ownerName: string;
   ownerAvatarUrl?: string | null;
   personName: string | null;
-  orgName: string | null;
   labels: Array<{ name: string; color: string }>;
   rottingDays: number | null;
   density: "comfortable" | "compact";
@@ -49,18 +47,8 @@ interface DealCardProps {
 }
 
 export function DealCard(props: DealCardProps): React.ReactNode {
-  const {
-    card,
-    ownerName,
-    ownerAvatarUrl,
-    personName,
-    orgName,
-    labels,
-    rottingDays,
-    density,
-    now,
-    onOpen,
-  } = props;
+  const { card, ownerName, ownerAvatarUrl, personName, labels, rottingDays, density, now, onOpen } =
+    props;
   const { elevated, currency } = props;
   const compact = density === "compact";
   const activity = activityState(card.nextActivityAt, now);
@@ -70,10 +58,7 @@ export function DealCard(props: DealCardProps): React.ReactNode {
 
   const primary = card.title;
   const country = countryFlag(card.country);
-  const descriptionLine =
-    orgName !== null && personName !== null
-      ? [orgName, personName].join(STRINGS.contactSeparator)
-      : (orgName ?? personName);
+  const descriptionLine = personName;
 
   return (
     <button

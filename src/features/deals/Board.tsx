@@ -217,7 +217,6 @@ export function Board(props: BoardProps): React.ReactNode {
               card={activeCard}
               ownerName={activeCard.ownerName ?? "?"}
               personName={activeCard.personName ?? null}
-              orgName={activeCard.orgName ?? null}
               labels={resolveLabels(activeCard.labels)}
               rottingDays={null}
               density={density}
