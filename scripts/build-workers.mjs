@@ -8,6 +8,7 @@ const entries = [
   { in: "src/entrypoints/seedVendorOnboarding.ts", out: "dist/seed-vendor-onboarding.mjs" },
   { in: "src/entrypoints/importCanonical.ts", out: "dist/import-canonical.mjs" },
   { in: "src/entrypoints/auditCrm.ts", out: "dist/audit-crm.mjs" },
+  { in: "src/entrypoints/setupProductTypes.ts", out: "dist/setup-product-types.mjs" },
 ];
 
 await Promise.all(

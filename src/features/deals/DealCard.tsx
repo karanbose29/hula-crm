@@ -8,6 +8,7 @@ import { activityState, activityTooltip, rottingState } from "./cardIndicators";
 import { countryFlag } from "./countryFlag";
 import { DealStatusBadge } from "./DealStatusBadge";
 import type { BoardCard } from "./dealRepo";
+import { ProductTypeTags } from "./ProductTypeTags";
 
 const STRINGS = {
   roledescription: "draggable deal card",
@@ -113,6 +114,7 @@ export function DealCard(props: DealCardProps): React.ReactNode {
             {country.label}
           </span>
         )}
+        <ProductTypeTags raw={card.productTypes} />
         {labels.map((label) => (
           <span
             key={label.name}
