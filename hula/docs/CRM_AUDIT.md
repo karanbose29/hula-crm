@@ -10,16 +10,16 @@ The output holds counts, pipeline names, stage names and Bigin sub-pipeline name
 
 ## What it reports
 
-- Per CRM pipeline: deals per stage and status, the Bigin sub-pipeline it most likely came from and why (the deals' `Sub-pipeline` field, the pipeline name, or stage evidence), CRM stages Bigin does not define, Bigin stages missing from the CRM, whether the stage order matches Bigin, stages whose won/lost setting differs from Bigin, and deals whose status disagrees with their stage.
+- Per CRM pipeline: deals per stage and status, the Bigin sub-pipeline its deals came from, CRM stages Bigin does not define, Bigin stages missing from the CRM, whether the stage order matches Bigin, stages whose won/lost setting differs from Bigin, and deals whose status disagrees with their stage.
 - Totals, deal status gaps, organization and contact gaps, duplicate candidates (counts of groups), orphaned links, label variants, email and WhatsApp coverage.
 
-A pipeline whose deals carry more than one sub-pipeline value, or whose stage evidence ties, is left unmatched for review.
+A pipeline is matched to a Bigin sub-pipeline only through its deals' `Sub-pipeline` value. Pipelines whose deals carry none (deals that exist only in Pipedrive) or several stay unmatched: Bigin is not authoritative for them, and stage names alone are not evidence.
 
 ## Running it (Karan only)
 
 The command exists in the image after this change is merged and released (`DEPLOY_PHASE3.md`, "After a PR merges").
 
-1. Mac Terminal: copy the definitions to the server's import folder.
+1. Mac Terminal: copy the definitions to the server's import folder. The tools container runs as user 1000, so on the server give group 1000 read access to that file only: `chgrp 1000 /opt/hula-crm/import /opt/hula-crm/import/bigin_pipeline_definitions.json && chmod 710 /opt/hula-crm/import && chmod 640 /opt/hula-crm/import/bigin_pipeline_definitions.json`.
 2. Hostinger server terminal:
 
    `/opt/hula-crm/app/hula/deploy/crm/dc --profile ops run --rm tools node dist/audit-crm.mjs --bigin /import/bigin_pipeline_definitions.json`

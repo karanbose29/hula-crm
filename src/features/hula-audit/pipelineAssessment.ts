@@ -26,7 +26,7 @@ export interface CrmPipelineInput {
   subPipelineValues: Record<string, number>;
 }
 
-export type ChoiceBasis = "sub_pipeline_field" | "name" | "stages";
+export type ChoiceBasis = "sub_pipeline_field";
 
 export interface Candidate {
   subPipeline: string;
@@ -81,37 +81,14 @@ function candidateFor(p: CrmPipelineInput, sub: BiginSubPipeline): Candidate {
   };
 }
 
-function byStageEvidence(pool: Candidate[]): Candidate | null {
-  const ranked = [...pool].sort(
-    (a, b) => b.dealsMatched - a.dealsMatched || b.stagesMatched - a.stagesMatched,
-  );
-  const [first, second] = ranked;
-  if (first === undefined || first.stagesMatched === 0) return null;
-  const tied =
-    second !== undefined &&
-    second.dealsMatched === first.dealsMatched &&
-    second.stagesMatched === first.stagesMatched;
-  return tied ? null : first;
-}
-
 function choose(
   p: CrmPipelineInput,
   candidates: Candidate[],
 ): { candidate: Candidate; basis: ChoiceBasis } | null {
   const fieldValues = Object.keys(p.subPipelineValues);
-  if (fieldValues.length === 1) {
-    const hit = candidates.find((c) => c.subPipeline === fieldValues[0]);
-    if (hit !== undefined) return { candidate: hit, basis: "sub_pipeline_field" };
-  }
-  if (fieldValues.length > 1) return null;
-  const exactSub = candidates.filter(
-    (c) => normalizeStageName(c.subPipeline) === normalizeStageName(p.name),
-  );
-  if (exactSub.length === 1 && exactSub[0] !== undefined)
-    return { candidate: exactSub[0], basis: "name" };
-  const named = candidates.filter((c) => c.nameMatch);
-  const best = byStageEvidence(named.length > 0 ? named : candidates);
-  return best === null ? null : { candidate: best, basis: "stages" };
+  if (fieldValues.length !== 1) return null;
+  const hit = candidates.find((c) => c.subPipeline === fieldValues[0]);
+  return hit === undefined ? null : { candidate: hit, basis: "sub_pipeline_field" };
 }
 
 function assessStage(s: CrmStageInput, sub: BiginSubPipeline | null): StageAssessment {

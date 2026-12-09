@@ -34,7 +34,18 @@ beforeAll(async () => {
     visibilityLevel: "all",
     orgId: org.id,
   });
-  const base = { pipelineId: pipeline.id, ownerId: owner.id, visibilityLevel: "all" as const };
+  await h.db.insert(s.customFieldDefs).values({
+    targetEntity: "deal",
+    type: "text",
+    name: "Sub-pipeline",
+    key: "sub_pipeline",
+  });
+  const base = {
+    pipelineId: pipeline.id,
+    ownerId: owner.id,
+    visibilityLevel: "all" as const,
+    customFields: { sub_pipeline: "Trade Standard" },
+  };
   await h.db.insert(s.deals).values([
     { ...base, title: "Short", stageId: stages[0]?.id ?? "", orgId: org.id },
     { ...base, title: "Q".repeat(80), stageId: stages[1]?.id ?? "" },
