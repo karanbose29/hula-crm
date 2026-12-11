@@ -12,6 +12,10 @@
 
 The output contains company names. It goes to Karan only and is not committed, attached to a PR or pasted into CI.
 
+## Whole pipeline (rollout)
+
+After the pilot was approved, `--scope pipeline` replaces the sample with the whole pipeline: it lists every company linked to a live deal in the pipeline that has an empty domain, industry or LinkedIn field, with its deal count, current values and its contacts' work email domains (free mail left out), and evidence is accepted for any company linked to the pipeline. Every other rule below is the same.
+
 ## Evidence file
 
 The website checks produce a JSON file kept outside the repository:

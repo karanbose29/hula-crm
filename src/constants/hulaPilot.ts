@@ -3,6 +3,9 @@ export const PILOT_ROLLBACK_SOURCE = "hula_sales_pilot_rollback";
 export const PILOT_PROVIDER_LABEL = "public website check";
 export const PILOT_SAMPLE_SIZE = 40;
 
+export const PILOT_SCOPES = ["sample", "pipeline"] as const;
+export type PilotScope = (typeof PILOT_SCOPES)[number];
+
 export const PILOT_FIELDS = ["domain", "industry", "linkedin_url"] as const;
 export type PilotField = (typeof PILOT_FIELDS)[number];
 
@@ -42,4 +45,51 @@ export const FREE_MAIL_DOMAINS: ReadonlySet<string> = new Set([
   "yandex.com",
   "yandex.ru",
   "mail.ru",
+  "aol.co.uk",
+  "aol.de",
+  "aol.fr",
+  "online.no",
+  "btinternet.com",
+  "sky.com",
+  "orange.fr",
+  "wanadoo.fr",
+  "free.fr",
+  "libero.it",
+  "t-online.de",
+  "bigpond.com",
+  "comcast.net",
+  "verizon.net",
+  "att.net",
+  "sbcglobal.net",
+  "shaw.ca",
+  "rogers.com",
+  "telenet.be",
+  "hotmail.fr",
+  "hotmail.it",
+  "hotmail.de",
+  "hotmail.es",
+  "live.co.uk",
+  "live.fr",
+  "outlook.in",
+  "outlook.fr",
+  "yahoo.fr",
+  "yahoo.de",
+  "yahoo.it",
+  "yahoo.es",
+  "yahoo.com.au",
+  "yahoo.ca",
+  "rocketmail.com",
+  "seznam.cz",
+  "wp.pl",
+  "o2.pl",
+  "interia.pl",
+  "naver.com",
+  "daum.net",
+  "hanmail.net",
+  "139.com",
+  "sina.com",
+  "foxmail.com",
+  "icloud.co.uk",
+  "tutanota.com",
+  "hey.com",
 ]);
