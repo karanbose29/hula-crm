@@ -26,7 +26,7 @@ export interface SampleDeal {
   flags: string[];
 }
 
-interface DetailRow {
+type DetailRow = {
   deal_id: string;
   title: string;
   stage: string;
@@ -46,7 +46,7 @@ interface DetailRow {
   activities: number;
   last_activity_on: string | null;
   whatsapp_events: number;
-}
+};
 
 async function sampleIds(
   tx: Exec,

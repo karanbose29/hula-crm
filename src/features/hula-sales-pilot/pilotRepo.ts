@@ -1,5 +1,10 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { PILOT_COLUMN, PILOT_PROVIDER_LABEL, PILOT_SOURCE, type PilotField } from "@/constants/hulaPilot";
+import {
+  PILOT_COLUMN,
+  PILOT_PROVIDER_LABEL,
+  PILOT_SOURCE,
+  type PilotField,
+} from "@/constants/hulaPilot";
 import { changeLogs, type NewOrganization, organizations, pipelines } from "@/db/schema";
 import { firstAdminActor } from "@/features/cleanup/cleanupActor";
 import type { Tx } from "@/features/hula-stage-repair/stageRepairRepo";
@@ -17,8 +22,15 @@ export interface PilotLogValue {
   note?: string;
 }
 
-export async function findPipelineIds(tx: Tx, name: string, signal: AbortSignal): Promise<string[]> {
-  const rows = await tx.select({ id: pipelines.id }).from(pipelines).where(eq(pipelines.name, name));
+export async function findPipelineIds(
+  tx: Tx,
+  name: string,
+  signal: AbortSignal,
+): Promise<string[]> {
+  const rows = await tx
+    .select({ id: pipelines.id })
+    .from(pipelines)
+    .where(eq(pipelines.name, name));
   signal.throwIfAborted();
   return rows.map((r) => r.id);
 }
@@ -54,12 +66,7 @@ export async function writeFill(
   await tx
     .update(organizations)
     .set(orgPatch(fill.field, fill.value))
-    .where(
-      and(
-        eq(organizations.id, fill.orgId),
-        sql`nullif(btrim(${column}), '') is null`,
-      ),
-    );
+    .where(and(eq(organizations.id, fill.orgId), sql`nullif(btrim(${column}), '') is null`));
   const e = fill.evidence;
   const newValue: PilotLogValue = {
     value: fill.value,

@@ -35,16 +35,26 @@ async function planIn(
   const [pipelineId] = ids;
   if (ids.length !== 1 || pipelineId === undefined) {
     return err(
-      new AppError(ERROR_IDS.HULA_REPAIR_PIPELINE_AMBIGUOUS, "pipeline name must match one pipeline", {
-        pipelineName: opts.pipelineName,
-        matches: ids.length,
-      }),
+      new AppError(
+        ERROR_IDS.HULA_REPAIR_PIPELINE_AMBIGUOUS,
+        "pipeline name must match one pipeline",
+        {
+          pipelineName: opts.pipelineName,
+          matches: ids.length,
+        },
+      ),
     );
   }
   const sample = await loadSample(tx, pipelineId, opts.size, signal);
   const items = opts.evidence?.items ?? [];
   const inScope = new Set(sample.flatMap((d) => (d.orgId === null ? [] : [d.orgId])));
-  const orgs = await loadSnapshots(tx, [...new Set(items.map((i) => i.orgId))], inScope, lock, signal);
+  const orgs = await loadSnapshots(
+    tx,
+    [...new Set(items.map((i) => i.orgId))],
+    inScope,
+    lock,
+    signal,
+  );
   return ok({ sample, plan: planEnrichment(orgs, items) });
 }
 

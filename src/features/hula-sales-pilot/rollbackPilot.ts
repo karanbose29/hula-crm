@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
-import { PILOT_COLUMN, PILOT_FIELDS, PILOT_PROVIDER_LABEL, PILOT_ROLLBACK_SOURCE, PILOT_SOURCE, type PilotField } from "@/constants/hulaPilot";
+import {
+  PILOT_COLUMN,
+  PILOT_FIELDS,
+  PILOT_PROVIDER_LABEL,
+  PILOT_ROLLBACK_SOURCE,
+  PILOT_SOURCE,
+  type PilotField,
+} from "@/constants/hulaPilot";
 import type { Db } from "@/db/client";
 import { changeLogs, organizations } from "@/db/schema";
 import { err, ok, type Result } from "@/types/result";
@@ -38,7 +45,9 @@ export async function rollbackPilot(
       .orderBy(desc(changeLogs.createdAt));
     signal.throwIfAborted();
     if (logs.length === 0) {
-      return err(new AppError(ERROR_IDS.HULA_PILOT_RUN_NOT_FOUND, "no pilot run with that id", { runId }));
+      return err(
+        new AppError(ERROR_IDS.HULA_PILOT_RUN_NOT_FOUND, "no pilot run with that id", { runId }),
+      );
     }
     const summary: PilotRollbackSummary = {
       runId,
@@ -63,9 +72,14 @@ export async function rollbackPilot(
       } else if (current === null || current.trim() === "") {
         summary.alreadyRestored += 1;
       } else if (current !== written) {
-        summary.conflicts.push(`company ${log.entityId} ${log.field} changed since the pilot; kept`);
+        summary.conflicts.push(
+          `company ${log.entityId} ${log.field} changed since the pilot; kept`,
+        );
       } else {
-        await tx.update(organizations).set(orgPatch(log.field, null)).where(eq(organizations.id, log.entityId));
+        await tx
+          .update(organizations)
+          .set(orgPatch(log.field, null))
+          .where(eq(organizations.id, log.entityId));
         const newValue: PilotLogValue = {
           value: null,
           providers: [PILOT_PROVIDER_LABEL],
