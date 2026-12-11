@@ -56,9 +56,10 @@ const evidence = (): EvidenceFile => ({
   ],
 });
 
-const opts = (apply: boolean, withEvidence = true) => ({
+const opts = (apply: boolean, withEvidence = true, scope: "sample" | "pipeline" = "sample") => ({
   pipelineName: "Pilot Sales",
   size: 40,
+  scope,
   evidence: withEvidence ? evidence() : null,
   apply,
 });
@@ -115,7 +116,13 @@ describe("runPilot", () => {
   it("lists a sample from every stage in a read-only transaction", async () => {
     const r = await runPilot(h.db, opts(false, false), signal());
     if (!r.ok) throw r.error;
-    expect(r.value.counts).toEqual({ sampleDeals: 3, sampleCompanies: 3, fills: 0, skipped: 0 });
+    expect(r.value.counts).toEqual({
+      sampleDeals: 3,
+      sampleCompanies: 3,
+      companiesWithGaps: 0,
+      fills: 0,
+      skipped: 0,
+    });
     const knits = r.value.sample.find((d) => d.orgId === ids.knits);
     expect(knits?.workEmailDomains).toEqual(["acme-knits.example"]);
     expect(knits?.stage).toBe("Lead In");
@@ -170,5 +177,23 @@ describe("runPilot", () => {
   it("reports an unknown run id", async () => {
     const r = await rollbackPilot(h.db, "no-such-run", signal());
     expect(r.ok ? null : r.error.id).toBe(ERROR_IDS.HULA_PILOT_RUN_NOT_FOUND);
+  });
+
+  it("pipeline scope lists every company with an empty field and accepts evidence for any of them", async () => {
+    const r = await runPilot(h.db, opts(false, false, "pipeline"), signal());
+    if (!r.ok) throw r.error;
+    expect(r.value.sample).toEqual([]);
+    const listed = r.value.companies.map((c) => c.orgId).sort();
+    expect(listed).toEqual([ids.dyes, ids.knits, ids.mills].sort());
+    expect(r.value.companies.find((c) => c.orgId === ids.knits)?.workEmailDomains).toEqual([
+      "acme-knits.example",
+    ]);
+    const outside = await runPilot(h.db, opts(false, true, "pipeline"), signal());
+    if (!outside.ok) throw outside.error;
+    expect(outside.value.skipped).toContainEqual({
+      orgId: ids.outside,
+      field: "domain",
+      reason: "not_in_scope",
+    });
   });
 });
