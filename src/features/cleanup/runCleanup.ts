@@ -6,6 +6,7 @@ import { recordChange } from "@/features/collaboration/changeLog";
 import { mergePersons } from "@/features/contacts/merge";
 import type { ContactActor } from "@/features/contacts/personsRepo";
 import { loadDealTitles, loadMergeCandidates, loadNames, type NamedRow } from "./cleanupLoad";
+import { tidyContactPoints } from "./contactPointTidy";
 import { cleanDealTitle } from "./dealTitle";
 import { type MergePlan, planPersonMerges } from "./personMergePlan";
 import { undouble } from "./undouble";
@@ -26,6 +27,7 @@ export interface CleanupSummary {
   personNames: number;
   companyNames: number;
   dealTitles: number;
+  repeatedContactPoints: number;
   failed: number;
 }
 
@@ -106,18 +108,20 @@ function count(run: Run, kind: CleanupKind): number {
 export async function runCleanup(
   db: Db,
   actor: ContactActor,
-  opts: { apply: boolean },
+  opts: { apply: boolean; mergeReview?: boolean },
   signal: AbortSignal,
 ): Promise<{ summary: CleanupSummary; changes: CleanupChange[] }> {
   const run: Run = { db, actor, apply: opts.apply, signal, changes: [], failed: 0 };
   const candidates = await loadMergeCandidates(db, signal);
-  const plan = planPersonMerges(candidates);
+  const plan = planPersonMerges(candidates, { mergeReview: opts.mergeReview === true });
   planChanges(run, plan, new Map(candidates.map((c) => [c.id, c.name])));
   if (run.apply) await mergeAll(run, plan);
   const inMerges = new Set(plan.merges.flatMap((m) => [m.survivorId, ...m.mergedIds]));
   await fixNames(run, await loadNames(db, "persons", signal), "person", inMerges);
   await fixNames(run, await loadNames(db, "organizations", signal), "organization", new Set());
   await fixDealTitles(run);
+  const tidied = await tidyContactPoints(db, run.apply ? { actorId: actor.id } : null, signal);
+  for (const t of tidied) run.changes.push({ kind: CLEANUP_KIND.repeatedContactPoint, ...t });
   const summary: CleanupSummary = {
     mergeGroups: plan.merges.length,
     recordsMerged: plan.merges.reduce((n, m) => n + m.mergedIds.length, 0),
@@ -125,6 +129,7 @@ export async function runCleanup(
     personNames: count(run, CLEANUP_KIND.personName),
     companyNames: count(run, CLEANUP_KIND.companyName),
     dealTitles: count(run, CLEANUP_KIND.dealTitle),
+    repeatedContactPoints: tidied.length,
     failed: run.failed,
   };
   return { summary, changes: run.changes };

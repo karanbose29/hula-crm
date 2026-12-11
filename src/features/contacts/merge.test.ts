@@ -169,3 +169,38 @@ it("FIX 2: returns 404 (E_CONTACT_001) for a record the actor cannot see", async
     if (r.ok === false) expect(r.error.id).toBe("E_CONTACT_001");
   });
 });
+
+it("keeps each email and phone once and leaves one primary email", async () => {
+  await withTestDb(async (db) => {
+    const signal = new AbortController().signal;
+    const user = await seedUser(db);
+    const actor = adminActor(user.id);
+    const make = (emails: string[], phones: string[]) =>
+      createPerson(
+        db,
+        actor,
+        {
+          name: "Jane Roe",
+          emails: emails.map((value) => ({ label: "work", value, primary: true })),
+          phones: phones.map((value) => ({ label: "work", value, primary: true })),
+          orgId: null,
+          customFields: {},
+        },
+        signal,
+      );
+    const survivor = await make(["jane@a.com"], ["+44 20 7946 0000"]);
+    const dup = await make(["JANE@a.com", "jane@b.com"], ["020 7946 0000", "+1 212 555 0100"]);
+    if (survivor.ok === false || dup.ok === false) throw new Error("setup failed");
+
+    const r = await mergePersons(
+      db,
+      actor,
+      { survivorId: survivor.value.id, mergedId: dup.value.id, fieldChoices: { name: "Jane Roe" } },
+      signal,
+    );
+    if (!r.ok) throw new Error("merge failed");
+    expect(r.value.emails.map((e) => e.value)).toEqual(["jane@a.com", "jane@b.com"]);
+    expect(r.value.emails.filter((e) => e.primary === true)).toHaveLength(1);
+    expect(r.value.phones.map((p) => p.value)).toEqual(["+44 20 7946 0000", "+1 212 555 0100"]);
+  });
+});

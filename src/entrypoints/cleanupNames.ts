@@ -16,7 +16,12 @@ async function main(): Promise<void> {
     return;
   }
   const apply = args.has("--apply");
-  const { summary, changes } = await runCleanup(db, actor, { apply }, signal);
+  const { summary, changes } = await runCleanup(
+    db,
+    actor,
+    { apply, mergeReview: args.has("--merge-review") },
+    signal,
+  );
   if (args.has("--report")) process.stdout.write(changesCsv(changes));
   const counts = Object.entries(summary)
     .map(([k, v]) => `${k}=${String(v)}`)
