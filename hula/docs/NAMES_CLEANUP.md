@@ -43,12 +43,30 @@ A group is merged only when nothing in it disagrees:
 - no two people belong to different companies,
 - the name has at least two words ("Sales" or "John" alone never merges).
 
-Any other group is left alone and listed as "same name, needs review".
+Any other group is left alone and listed as "same name, needs review", unless the run is
+given `--merge-review`. Karan chose that on 11 Dec 2026 after the first clean-up: every
+same-name group is merged, including one-word names and people whose emails, phones or
+companies differ. With that option the first rule list above no longer applies; only the
+survivor rule below decides.
 
 The person kept is the one with the most deals and activities, then one with an email, then
 one with a company, then the oldest. Merging uses the CRM's own merge (the same as the Merge
 button): everything linked to the duplicate, such as deals and activities, moves to the kept person, emails
 and phones are combined, and the duplicate is soft-deleted.
+
+### Emails and phones (`contactPoints.ts`)
+
+When two people are merged, every email and phone from both is kept, in order, as email 1,
+email 2 and phone 1, phone 2, and so on. The same address written in different capitals is
+kept once, and so is the same phone written differently (last nine digits again). Exactly
+one email stays primary: the first one marked primary, or the first one if none is.
+
+The first clean-up (before this rule) listed some emails and phones twice on 132 people.
+Each run now also removes those repeats, listed as "repeated email or phone", and records
+the old and new lists in the person's History.
+
+A person can belong to one company only. When merged people were at different companies, the
+kept person keeps theirs; each deal keeps its own company, and the merge is in History.
 
 ## Audit and undo
 
@@ -68,6 +86,12 @@ cd /opt/hula-crm/app/hula/deploy/crm
 ./backup.sh before-names-cleanup
 ./dc --profile ops run --rm -T tools node dist/cleanup-names.mjs --apply
 ```
+
+Add `--merge-review` to every line to include the review groups.
+
+The tools container has no job queue, so the deal search does not pick up merged contacts
+by itself. After applying, rebuild it: empty `intercom_search_backfill` and restart the
+worker (`./dc restart worker`); the worker rebuilds search for every deal on start.
 
 The first line is a dry run that prints counts only. `--report` also writes every planned
 change (before and after) as CSV to standard output; it contains customer names, so it goes

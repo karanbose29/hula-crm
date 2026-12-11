@@ -70,4 +70,21 @@ describe("planPersonMerges", () => {
   it("ignores blank names", () => {
     expect(planPersonMerges([person("a", " "), person("b", "")]).merges).toEqual([]);
   });
+
+  it("merges every same-name group when review groups are included", () => {
+    const plan = planPersonMerges(
+      [
+        person("a", "Jane Roe", { emails: ["jane@acme.example"], orgId: "o1" }),
+        person("b", "Jane Roe", { emails: ["jane@other.example"], orgId: "o2", weight: 2 }),
+        person("c", "Sales"),
+        person("d", "sales"),
+      ],
+      { mergeReview: true },
+    );
+    expect(plan.review).toEqual([]);
+    expect(plan.merges.map((m) => [m.survivorId, m.mergedIds])).toEqual([
+      ["b", ["a"]],
+      ["c", ["d"]],
+    ]);
+  });
 });

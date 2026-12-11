@@ -1,4 +1,5 @@
-import { MIN_NAME_WORDS_TO_MERGE, PHONE_MATCH_DIGITS, PHONE_MIN_DIGITS } from "@/constants/cleanup";
+import { MIN_NAME_WORDS_TO_MERGE, PHONE_MIN_DIGITS } from "@/constants/cleanup";
+import { phoneKey } from "@/features/contacts/contactPoints";
 import { nameKey, undouble } from "./undouble";
 
 export interface MergeCandidate {
@@ -28,9 +29,7 @@ function emailSet(p: MergeCandidate): Set<string> {
 
 function phoneSet(p: MergeCandidate): Set<string> {
   const digits = p.phones.map((ph) => ph.replace(/\D/g, ""));
-  return new Set(
-    digits.filter((d) => d.length >= PHONE_MIN_DIGITS).map((d) => d.slice(-PHONE_MATCH_DIGITS)),
-  );
+  return new Set(digits.filter((d) => d.length >= PHONE_MIN_DIGITS).map(phoneKey));
 }
 
 function disjointPair(sets: Set<string>[]): boolean {
@@ -57,7 +56,10 @@ function rank(a: MergeCandidate, b: MergeCandidate): number {
   );
 }
 
-export function planPersonMerges(people: MergeCandidate[]): MergePlan {
+export function planPersonMerges(
+  people: MergeCandidate[],
+  opts: { mergeReview?: boolean } = {},
+): MergePlan {
   const groups = new Map<string, MergeCandidate[]>();
   for (const p of people) {
     const key = nameKey(p.name);
@@ -67,7 +69,7 @@ export function planPersonMerges(people: MergeCandidate[]): MergePlan {
   const plan: MergePlan = { merges: [], review: [] };
   for (const [key, group] of groups) {
     if (group.length < 2) continue;
-    if (needsReview(key, group)) {
+    if (opts.mergeReview !== true && needsReview(key, group)) {
       plan.review.push(group.map((p) => p.id));
       continue;
     }

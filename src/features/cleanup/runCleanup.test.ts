@@ -1,4 +1,4 @@
-import { eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { deals, organizations, persons } from "@/db/schema";
 import { settings } from "@/db/schema/system";
@@ -142,6 +142,49 @@ describe("runCleanup", () => {
         "person name",
         "same name, needs review",
       ]);
+    });
+  });
+
+  it("merges review groups too, keeping every email from each record", async () => {
+    await withTestDb(async (db) => {
+      const s = await seed(db);
+      const r = await runCleanup(db, s.actor, { apply: true, mergeReview: true }, signal);
+      expect(r.summary).toMatchObject({ mergeGroups: 2, reviewGroups: 0, failed: 0 });
+      const twins = await db
+        .select()
+        .from(persons)
+        .where(and(eq(persons.name, "Sam Twin"), isNull(persons.deletedAt)));
+      expect(twins).toHaveLength(1);
+      expect(twins[0]?.emails.map((e) => e.value).sort()).toEqual([
+        "sam@one.example",
+        "sam@two.example",
+      ]);
+    });
+  });
+
+  it("removes an email or phone listed twice on one person", async () => {
+    await withTestDb(async (db) => {
+      const s = await seed(db);
+      const point = (value: string) => ({ label: "work", value, primary: true });
+      const [rep] = await db
+        .insert(persons)
+        .values({
+          name: "Ria Repeat",
+          emails: [point("ria@x.example"), point("RIA@x.example")],
+          phones: [point("+44 20 7946 0000"), point("020 7946 0000")],
+          ownerId: s.jane.ownerId,
+          visibilityLevel: "all" as const,
+        })
+        .returning();
+      const dry = await runCleanup(db, s.actor, { apply: false }, signal);
+      expect(dry.summary.repeatedContactPoints).toBe(1);
+      await runCleanup(db, s.actor, { apply: true }, signal);
+      const [after] = await db
+        .select()
+        .from(persons)
+        .where(eq(persons.id, rep?.id ?? ""));
+      expect(after?.emails).toHaveLength(1);
+      expect(after?.phones).toHaveLength(1);
     });
   });
 });

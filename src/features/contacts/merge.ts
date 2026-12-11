@@ -10,6 +10,7 @@ import { repointMappings } from "@/features/import/repointMappings";
 import { enqueueDealSearchRefreshForPersons } from "@/features/intercom/dealSearch/enqueue";
 import type { PermSetUser } from "@/features/permissions/effective";
 import { err, ok, type Result } from "@/types/result";
+import { combineEmails, combinePhones } from "./contactPoints";
 import {
   fieldChoicesSchema,
   gateMerge,
@@ -53,14 +54,8 @@ export async function mergePersons(
     await repointPersonFks(tx, args.survivorId, args.mergedId);
     await repointMappings(tx, "person", args.survivorId, args.mergedId, signal);
 
-    const emails = [...survivor.emails, ...merged.emails].map((e) => ({
-      ...e,
-      primary: e.primary === true,
-    }));
-    const phones = [...survivor.phones, ...merged.phones].map((p) => ({
-      ...p,
-      primary: p.primary === true,
-    }));
+    const emails = combineEmails([...survivor.emails, ...merged.emails]);
+    const phones = combinePhones([...survivor.phones, ...merged.phones]);
 
     const [updated] = await tx
       .update(persons)

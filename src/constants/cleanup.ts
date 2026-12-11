@@ -15,7 +15,10 @@ export const CLEANUP_KIND = {
   personName: "person name",
   companyName: "company name",
   dealTitle: "deal title",
+  repeatedContactPoint: "repeated email or phone",
 } as const;
 export const CLEANUP_NAME_FIELD = "name";
 export const CLEANUP_TITLE_FIELD = "title";
 export const MIN_NAME_WORDS_TO_MERGE = 2;
+export const CLEANUP_EMAILS_FIELD = "emails";
+export const CLEANUP_PHONES_FIELD = "phones";
