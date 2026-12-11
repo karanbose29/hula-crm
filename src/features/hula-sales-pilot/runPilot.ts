@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
+import type { PilotScope } from "@/constants/hulaPilot";
 import type { Db } from "@/db/client";
 import type { Tx } from "@/features/hula-stage-repair/stageRepairRepo";
 import { err, ok, type Result } from "@/types/result";
-import type { PilotScope } from "@/constants/hulaPilot";
 import { loadCompanies, type PipelineCompany, pipelineOrgIds } from "./companies";
 import type { EvidenceFile } from "./evidence";
 import { findPipelineIds, loadSnapshots, pilotActorId, writeFill } from "./pilotRepo";
