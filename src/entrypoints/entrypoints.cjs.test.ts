@@ -6,6 +6,7 @@ const entrypoints = [
   "importCanonical.ts",
   "migrate.ts",
   "repairStages.ts",
+  "salesPilot.ts",
   "seedVendorOnboarding.ts",
   "setupProductTypes.ts",
   "cleanupNames.ts",
