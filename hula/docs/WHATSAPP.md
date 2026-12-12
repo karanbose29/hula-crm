@@ -74,7 +74,9 @@ refuses all requests until it is registered with the Evolution Foundation licens
   `service.patch`): WhatsApp history often names a chat only by its hidden id (`@lid`). The
   gateway now fills `remoteJidAlt` with the phone number, taken from the contacts in the same
   history batch or from the library's stored mapping, so the CRM can match it. It never
-  replaces a number already there.
+  replaces a number already there. History messages arrive in WhatsApp's wire format, whose key
+  prints only four fields as JSON, so the resolver gives such a message a plain key object;
+  otherwise the phone number is lost on the way to the CRM (seen on 12 Dec 2026).
 
 `check-image.sh` refuses an image that lacks any of these. Each merge to `main` that touches
 `hula/deploy/evolution/` publishes a new image tagged with the commit. To switch, set

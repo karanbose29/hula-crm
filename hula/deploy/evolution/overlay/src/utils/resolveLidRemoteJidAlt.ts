@@ -94,6 +94,6 @@ export async function resolveLidRemoteJidAlt(
   }
   for (const m of pending) {
     const phone = pairs.get(lidOf(m.key.remoteJid) ?? "");
-    if (phone !== undefined) m.key.remoteJidAlt = phone;
+    if (phone !== undefined) m.key = { ...m.key, remoteJidAlt: phone };
   }
 }
