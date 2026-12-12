@@ -16,8 +16,12 @@ contact; everything else is dropped on arrival and never stored.
 - Messages show on the contact's timeline and on the timeline of each linked deal.
 - Groups, status updates, reactions and edits are ignored. Media is recorded by type only
   (for example `[image]`), never downloaded.
-- When the phone is first linked, WhatsApp sends recent history (not the full archive,
-  `syncFullHistory: false`). It goes through the same filter.
+- When the phone is linked, WhatsApp sends the chat history it holds (`syncFullHistory: true`,
+  chosen by Karan on 12 Dec 2026 so all records are in one place). How far back it goes is
+  WhatsApp's choice, not ours. History goes through the same filter: only chats with CRM
+  contacts are stored. A message already stored is never stored twice.
+- One webhook call may carry up to 100 MB (`WHATSAPP_WEBHOOK_MAX_BYTES`), so large history
+  batches are not refused.
 - Evolution itself stores no messages, chats or contacts (`DATABASE_SAVE_*` all `false`).
 
 ## How the pieces connect
@@ -53,6 +57,17 @@ Each step changes production, so each waits for Karan's yes.
    phone: WhatsApp, Settings, Linked devices, Link a device, scan it. The code expires in
    about a minute; run `qr` again for a fresh one.
 6. `whatsapp.sh status` prints `open` once linked.
+
+## Pulling in the full history again
+
+WhatsApp sends history only when a device is linked, so this means linking again. Each step
+waits for Karan's yes; the last needs his phone.
+
+1. `whatsapp.sh settings` applies the settings in the script (full history on).
+2. `whatsapp.sh logout` unlinks the device.
+3. `whatsapp.sh qr`, then scan it on the phone as when turning it on.
+4. Watch `dc logs evolution | grep "recv "` for history batches arriving, and
+   `dc logs app | grep "whatsapp webhook"` for what was stored or dropped.
 
 ## Turning it off
 
