@@ -3,6 +3,7 @@
 # Runs on the server as root, after the gateway is started (dc --profile whatsapp up -d evolution).
 #   whatsapp.sh create          create the instance and point its webhook at the app
 #   whatsapp.sh qr              save a fresh QR code to /opt/hula-crm/state/whatsapp-qr.png
+#   whatsapp.sh settings        re-apply the settings above to the existing instance
 #   whatsapp.sh status          print the link state (open = linked)
 #   whatsapp.sh owner EMAIL     credit messages sent from the phone to this CRM user
 #   whatsapp.sh logout          unlink the device
@@ -53,7 +54,7 @@ const settings = {
   alwaysOnline: false,
   readMessages: false,
   readStatus: false,
-  syncFullHistory: false,
+  syncFullHistory: true,
 };
 if (cmd === "create") {
   await call("POST", "/instance/create", {
@@ -73,6 +74,9 @@ if (cmd === "create") {
     process.exit(1);
   }
   process.stdout.write(data);
+} else if (cmd === "settings") {
+  await call("POST", `/settings/set/${instance}`, settings);
+  console.log(`settings applied to ${instance}; they take effect at the next link`);
 } else if (cmd === "status") {
   const r = await call("GET", `/instance/connectionState/${instance}`);
   console.log(r?.instance?.state ?? "unknown");
@@ -84,7 +88,7 @@ JS
 }
 
 case "${1:-}" in
-  create | status | logout) evolution "$1" ;;
+  create | settings | status | logout) evolution "$1" ;;
   qr)
     out="$root/state/whatsapp-qr.png"
     umask 077
@@ -102,5 +106,5 @@ ON CONFLICT (instance, device_source) DO UPDATE SET user_id = EXCLUDED.user_id;
 SELECT count(*) AS owner_rows FROM whatsapp_device_owners WHERE instance = :'instance';
 SQL
     ;;
-  *) sed -n '2,9p' "$0"; exit 1 ;;
+  *) sed -n '2,10p' "$0"; exit 1 ;;
 esac

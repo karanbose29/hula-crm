@@ -68,10 +68,21 @@ describe("handleWhatsappWebhook", () => {
     await withTestDb(async (db) => {
       const r = await handleWhatsappWebhook(
         db,
-        { expected: TOKEN, given: TOKEN, raw: "x".repeat(21 * 1024 * 1024) },
+        { expected: TOKEN, given: TOKEN, raw: "x".repeat(101 * 1024 * 1024) },
         signal,
       );
       expect(r.status).toBe(413);
+    });
+  });
+
+  it("reads a full-history batch of 60 MB instead of refusing it", async () => {
+    await withTestDb(async (db) => {
+      const r = await handleWhatsappWebhook(
+        db,
+        { expected: TOKEN, given: TOKEN, raw: "x".repeat(60 * 1024 * 1024) },
+        signal,
+      );
+      expect(r.status).toBe(400);
     });
   });
 
