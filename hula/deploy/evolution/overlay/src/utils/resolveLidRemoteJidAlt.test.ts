@@ -58,4 +58,19 @@ describe("resolveLidRemoteJidAlt", () => {
     await resolveLidRemoteJidAlt(messages, [{ id: LID, lid: "444@lid", phoneNumber: PHONE }]);
     expect(messages[0]?.key.remoteJidAlt).toBeUndefined();
   });
+
+  it("keeps the phone number when the message is sent as JSON, as history keys only print known fields", async () => {
+    class WireKey {
+      remoteJid = LID;
+      id = "ABC";
+      toJSON() {
+        return { remoteJid: this.remoteJid, id: this.id };
+      }
+    }
+    const messages: { key: object }[] = [{ key: new WireKey() }];
+    await resolveLidRemoteJidAlt(messages, [{ id: LID, phoneNumber: PHONE }]);
+    expect(JSON.parse(JSON.stringify(messages[0]))).toEqual({
+      key: { remoteJid: LID, id: "ABC", remoteJidAlt: PHONE },
+    });
+  });
 });
