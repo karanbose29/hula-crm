@@ -1,0 +1,45 @@
+name: gateway-image
+
+on:
+  pull_request:
+    paths: ["hula/deploy/evolution/**", ".github/workflows/gateway-image.yml"]
+  push:
+    branches: ["main"]
+    paths: ["hula/deploy/evolution/**", ".github/workflows/gateway-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'karanbose29/hula-crm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/karanbose29/hula-evolution
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the gateway source
+        run: bash hula/deploy/evolution/build.sh "$RUNNER_TEMP/evolution"
+      - name: Build
+        run: docker build --platform linux/amd64 --label org.opencontainers.image.source="https://github.com/${{ github.repository }}" --label org.opencontainers.image.revision="${{ github.sha }}" -t hula-evolution:candidate "$RUNNER_TEMP/evolution"
+      - name: Check the image
+        run: bash hula/deploy/evolution/check-image.sh hula-evolution:candidate
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag hula-evolution:candidate "${IMAGE}:${{ github.sha }}"
+          docker push "${IMAGE}:${{ github.sha }}"
+          docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${{ github.sha }}"
+      - name: Sign out
+        if: always()
+        run: docker logout ghcr.io || true
