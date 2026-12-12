@@ -58,6 +58,30 @@ Each step changes production, so each waits for Karan's yes.
    about a minute; run `qr` again for a fresh one.
 6. `whatsapp.sh status` prints `open` once linked.
 
+## Our gateway image (`hula/deploy/evolution/`)
+
+The CRM runs its own build of Evolution 2.3.8, `ghcr.io/karanbose29/hula-evolution`, made by
+the `gateway-image` workflow. Karan chose this on 12 Dec 2026 over Evolution 2.4.0, which
+refuses all requests until it is registered with the Evolution Foundation licensing server.
+
+`build.sh` takes the 2.3.8 source at a pinned commit and changes three things:
+
+- **WhatsApp library 7.0.0-rc14** (was rc.9). It fixes advisory GHSA-qvv5-jq5g-4cgg, where any
+  sender could make a message look like someone else's or inject fake history.
+- **Status acks** (`overlay/patches/baileys+7.0.0-rc14.patch`): the fix Evolution 2.3.8 already
+  carried for rc.9, moved to rc14.
+- **Phone numbers for hidden ids in history** (`overlay/src/utils/resolveLidRemoteJidAlt.ts`,
+  `service.patch`): WhatsApp history often names a chat only by its hidden id (`@lid`). The
+  gateway now fills `remoteJidAlt` with the phone number, taken from the contacts in the same
+  history batch or from the library's stored mapping, so the CRM can match it. It never
+  replaces a number already there.
+
+`check-image.sh` refuses an image that lacks any of these. Each merge to `main` that touches
+`hula/deploy/evolution/` publishes a new image tagged with the commit. To switch, set
+`EVOLUTION_IMAGE=ghcr.io/karanbose29/hula-evolution:<commit>@sha256:<digest>` in
+`/opt/hula-crm/.env` and run `dc --profile whatsapp up -d evolution`. To go back, set it to the
+previous line kept in `/opt/hula-crm/backups/evolution-before-*/README`.
+
 ## Pulling in the full history again
 
 WhatsApp sends history only when a device is linked, so this means linking again. Each step

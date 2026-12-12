@@ -1,0 +1,27 @@
+diff --git a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
+index 60e857f..9632191 100644
+--- a/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
++++ b/src/api/integrations/channel/whatsapp/whatsapp.baileys.service.ts
+@@ -86,6 +86,7 @@ import { makeProxyAgent, makeProxyAgentUndici } from '@utils/makeProxyAgent';
+ import { getOnWhatsappCache, saveOnWhatsappCache } from '@utils/onWhatsappCache';
+ import { status } from '@utils/renderStatus';
++import { resolveLidRemoteJidAlt } from '@utils/resolveLidRemoteJidAlt';
+ import { sendTelemetry } from '@utils/sendTelemetry';
+ import useMultiFileAuthStatePrisma from '@utils/use-multi-file-auth-state-prisma';
+ import { AuthStateProvider } from '@utils/use-multi-file-auth-state-provider-files';
+ import { useMultiFileAuthStateRedisDb } from '@utils/use-multi-file-auth-state-redis-db';
+@@ -1015,6 +1016,14 @@ export class BaileysStartupService extends ChannelStartupService {
+           chatwootImport.setRepositoryMessagesCache(instance, messagesRepository);
+         }
+ 
++        const lidMapping = this.client?.signalRepository?.lidMapping;
++        await resolveLidRemoteJidAlt(
++          messages,
++          contacts,
++          lidMapping?.getPNsForLIDs ? (lids) => lidMapping.getPNsForLIDs(lids) : undefined,
++          (error) => this.logger.warn(`History LID to PN lookup failed: ${(error as Error)?.message}`),
++        );
++
+         for (const m of messages) {
+           if (!m.message || !m.key || !m.messageTimestamp) {
+             continue;
