@@ -69,6 +69,17 @@
   --color-scheduled: var(--scheduled);
   --color-scheduled-foreground: var(--scheduled-foreground);
 
+  /* Hula brand system 1.0.0 status colours (brand-tokens.json, color.status). Additive: used by the
+     pipeline board's next-step line, alerts and idle note, always beside an icon and a word. */
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+  --color-status-risk: var(--status-risk);
+  --color-status-risk-bg: var(--status-risk-bg);
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-brand-indigo: var(--brand-indigo);
+
   /* PD-parity neutrals on hovered editable rows and the inline pencil's border. */
   --color-field-hover: var(--field-hover);
   --color-field-border: var(--field-border);
@@ -166,6 +177,14 @@
        white card, 4.35:1 on the lightest rot tint. */
     --scheduled: #64748b;
     --scheduled-foreground: #ffffff;
+    --status-error: #c2410c;
+    --status-error-bg: #fdf1ea;
+    --status-risk: #8a5a00;
+    --status-risk-bg: #fbf2dd;
+    --status-info: #2c3878;
+    --status-info-bg: #e4e6f3;
+    --status-neutral-bg: #f7f7fa;
+    --brand-indigo: #19225d;
     --field-hover: rgb(236 236 237);
     --field-border: rgba(33, 35, 44, 0.24);
     --scrollbar-thumb: rgba(71, 85, 105, 0.35);
@@ -217,6 +236,14 @@
        glyph, 6.05:1 for the fill against the card. */
     --scheduled: #8b98a5;
     --scheduled-foreground: #0b0f14;
+    --status-error: #fb8c5a;
+    --status-error-bg: rgba(251, 140, 90, 0.12);
+    --status-risk: #e8b04a;
+    --status-risk-bg: rgba(232, 176, 74, 0.12);
+    --status-info: #a5b0f5;
+    --status-info-bg: rgba(165, 176, 245, 0.12);
+    --status-neutral-bg: rgba(255, 255, 255, 0.04);
+    --brand-indigo: #a5b0f5;
     --field-hover: rgba(255, 255, 255, 0.06);
     --field-border: rgba(230, 237, 243, 0.24);
     --scrollbar-thumb: rgba(203, 213, 225, 0.28);
@@ -272,25 +299,6 @@
 }
 .dark .img-outline {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-/*
- * Board stage funnel, night only. boardStageHeader.tint() paints the stage hue at 0.18, which
- * reads over white and nearly disappears over the dark lane. Re-laying the element's own fill
- * beneath its label at 0.8 opacity lands the band at 0.30 effective alpha: same hue, same
- * clip-path geometry, no change to the shared tint() the deal-page chevrons also use.
- */
-.dark section[aria-roledescription="stage column"] > header > div[style*="clip-path"] {
-  position: relative;
-  isolation: isolate;
-}
-.dark section[aria-roledescription="stage column"] > header > div[style*="clip-path"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: inherit;
-  opacity: 0.8;
 }
 
 /*

@@ -13,10 +13,16 @@ export interface BoardProps {
   selfActorId: string;
   stages: StageMeta[];
   cards: BoardCard[];
-  pipelines: Array<{ id: string; name: string; stages: Array<{ id: string; name: string }> }>;
+  pipelines: Array<{
+    id: string;
+    name: string;
+    recordType?: string;
+    stages: Array<{ id: string; name: string }>;
+  }>;
   density: "comfortable" | "compact";
   baseCurrency: string;
   initialView?: BoardViewState;
   serverNow: Date;
   canManagePipelines?: boolean;
+  lostReasonOptions?: Array<{ id: string; name: string }>;
 }

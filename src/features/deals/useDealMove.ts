@@ -7,7 +7,7 @@ import type { DealMoveInput } from "./schemas";
 
 export const BOARD_QUERY_KEY = (pipelineId: string) => ["board", pipelineId] as const;
 
-export function useDealMove(pipelineId: string) {
+export function useDealMove(pipelineId: string, onFailed?: () => void) {
   const client = useQueryClient();
   const key = BOARD_QUERY_KEY(pipelineId);
 
@@ -35,11 +35,13 @@ export function useDealMove(pipelineId: string) {
       if (ctx?.previous !== undefined) {
         client.setQueryData(key, ctx.previous);
       }
+      onFailed?.();
     },
 
     onSettled: (result, _err, _input, ctx) => {
-      if (result !== undefined && result.ok === false && ctx?.previous !== undefined) {
-        client.setQueryData(key, ctx.previous);
+      if (result !== undefined && result.ok === false) {
+        if (ctx?.previous !== undefined) client.setQueryData(key, ctx.previous);
+        onFailed?.();
       }
       void client.invalidateQueries({ queryKey: key });
     },

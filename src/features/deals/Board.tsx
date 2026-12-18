@@ -12,6 +12,8 @@ import {
 } from "@dnd-kit/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { BOARD_TOAST_COPY } from "@/constants/boardCard";
 import { useLabelColorResolver } from "@/features/labels/useLabelColorResolver";
 import { capture, currentRoute } from "@/features/observability/capture";
 import { EVENTS } from "@/features/observability/events";
@@ -27,14 +29,16 @@ import { boardEmptyKind } from "./boardEmptyKind";
 import type { BoardProps } from "./boardTypes";
 import { isBoardFiltered } from "./boardView";
 import { DealCard } from "./DealCard";
-import { DragDropZones, zoneTransition } from "./DragDropZones";
+import { DragDropZones } from "./DragDropZones";
 import { resolveNeighbors } from "./dragNeighbors";
 import { MoveDealDialog } from "./MoveDealDialog";
+import { movablePipelines } from "./movablePipelines";
 import { NewDealButton } from "./NewDealButton";
+import { useBoardClose } from "./useBoardClose";
 import { useBoardDerived } from "./useBoardDerived";
+import { useBoardPipelineMove } from "./useBoardPipelineMove";
 import { useBoardRealtime } from "./useBoardRealtime";
 import { useBoardView } from "./useBoardView";
-import { useDealClose } from "./useDealClose";
 import { BOARD_QUERY_KEY, useDealMove } from "./useDealMove";
 
 export type { BoardProps } from "./boardTypes";
@@ -42,8 +46,8 @@ export type { BoardProps } from "./boardTypes";
 export function Board(props: BoardProps): React.ReactNode {
   const { pipelineId, selfActorId, stages, cards, pipelines, density, baseCurrency } = props;
   const { serverNow } = props;
-  const { move } = useDealMove(pipelineId);
-  const { close } = useDealClose(pipelineId);
+  const { move } = useDealMove(pipelineId, () => toast.error(BOARD_TOAST_COPY.saveFailed));
+  const { moveToPipeline } = useBoardPipelineMove(pipelineId);
   useBoardRealtime(pipelineId, selfActorId);
   const utils = trpc.useUtils();
   const resolveLabels = useLabelColorResolver("deal");
@@ -70,6 +74,11 @@ export function Board(props: BoardProps): React.ReactNode {
     staleTime: 5_000,
   });
   const liveCards = boardQuery.data.cards;
+  const closeFlow = useBoardClose({
+    pipelineId,
+    cards: liveCards,
+    lostReasonOptions: props.lostReasonOptions ?? [],
+  });
   const refetch = boardQuery.refetch;
   const filterMounted = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: savedFilter/previewDefinition are intentional refetch triggers
@@ -148,14 +157,7 @@ export function Board(props: BoardProps): React.ReactNode {
         setMoveDealId(dealId);
         return;
       }
-      const status = zoneTransition(
-        toStageId,
-        liveCards.find((card) => card.id === dealId)?.status,
-      );
-      const zoneUpdatedAt = cardUpdatedAt[dealId];
-      if (status !== null && zoneUpdatedAt !== undefined) {
-        close({ dealId, status, expectedUpdatedAt: zoneUpdatedAt });
-      }
+      closeFlow.onZoneDrop(dealId, toStageId);
       return;
     }
 
@@ -228,11 +230,27 @@ export function Board(props: BoardProps): React.ReactNode {
         </DragOverlay>
       </DndContext>
 
+      {closeFlow.dialog}
+
       {moveDealId !== null && (
         <MoveDealDialog
-          stages={stages.map((s) => ({ id: s.id, name: s.name }))}
-          onPick={(stageId) => {
-            moveToStage(moveDealId, stageId);
+          dealTitle={cardTitleById.get(moveDealId) ?? ""}
+          currentPipelineId={pipelineId}
+          currentStageId={liveCards.find((c) => c.id === moveDealId)?.stageId ?? ""}
+          pipelines={movablePipelines(pipelines, pipelineId)}
+          onPick={(toPipelineId, stageId) => {
+            const card = liveCards.find((c) => c.id === moveDealId);
+            const target = pipelines.find((p) => p.id === toPipelineId);
+            const stageName = target?.stages.find((s) => s.id === stageId)?.name ?? "";
+            if (toPipelineId === pipelineId) moveToStage(moveDealId, stageId);
+            else if (card !== undefined && target !== undefined) {
+              moveToPipeline(card, {
+                pipelineId: toPipelineId,
+                pipelineName: target.name,
+                stageId,
+                stageName,
+              });
+            }
             setMoveDealId(null);
           }}
           onClose={() => setMoveDealId(null)}

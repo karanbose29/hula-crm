@@ -73,15 +73,15 @@ function ssr(): string {
 describe("Board first paint", () => {
   test("describes an overdue activity as overdue, not as nothing scheduled", () => {
     const html = ssr();
-    expect(html).toContain("3 days overdue");
-    expect(html).not.toContain("No activity scheduled");
+    expect(html).toContain("Overdue 3d");
+    expect(html).not.toContain("No next step");
   });
 
-  test("marks the badge overdue on the server render", () => {
-    expect(ssr()).toContain('data-activity="overdue"');
+  test("marks the next step overdue on the server render", () => {
+    expect(ssr()).toContain('data-state="overdue"');
   });
 
-  test("renders the rot tint for a deal past its stage threshold", () => {
-    expect(ssr()).toContain("border-l-4");
+  test("renders the idle note for a deal past its stage threshold", () => {
+    expect(ssr()).toMatch(/Idle \d+d/);
   });
 });

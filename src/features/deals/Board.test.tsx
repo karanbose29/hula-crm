@@ -97,10 +97,11 @@ describe("Board currency", () => {
 });
 
 describe("Board stage header", () => {
-  test("renders a metric icon before the stage value line", () => {
+  test("heads each column with the stage name and its deal count", () => {
     renderBoard([card("dddddddd-0000-0000-0000-000000000009", "Card One", STAGES[0]!.id, "1")]);
     const alpha = screen.getByRole("region", { name: "Alpha" });
-    expect(alpha.querySelector("[data-stage-metric-icon]")).not.toBeNull();
+    expect(within(alpha).getByRole("heading", { name: "Alpha" })).not.toBeNull();
+    expect(within(alpha).getByTestId("stage-deal-count").textContent).toBe("1");
   });
 });
 

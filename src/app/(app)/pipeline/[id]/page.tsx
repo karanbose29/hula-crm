@@ -11,6 +11,7 @@ import { entityTitle } from "@/features/navigation/pageTitle";
 import { resolveVisiblePipeline } from "@/features/navigation/resolvePipeline";
 import { timed, timingRoute } from "@/features/observability/serverTiming";
 import { canManagePipelines } from "@/features/pipelines/canManagePipelines";
+import { listLostReasons } from "@/features/settings/lostReasonsRepo";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
 import { bindDbActor } from "@/server/bindDbActor";
 import { createContext } from "@/server/trpc/context";
@@ -64,6 +65,7 @@ export default async function PipelineBoardPage({
       readBaseCurrency(db, AbortSignal.timeout(8000)),
       prefsPromise,
       viewPromise,
+      listLostReasons(db, AbortSignal.timeout(8000)),
     ]);
   });
   void boardData.catch(() => {});
@@ -76,7 +78,7 @@ export default async function PipelineBoardPage({
 
   const pipeline = resolveVisiblePipeline(pipelines, id);
 
-  const [board, baseCurrency, prefs, initialView] = await boardData;
+  const [board, baseCurrency, prefs, initialView, lostReasons] = await boardData;
 
   return (
     <main aria-label={`Board ${pipeline.name}`} className="h-full">
@@ -94,12 +96,14 @@ export default async function PipelineBoardPage({
         pipelines={pipelines.map((p) => ({
           id: p.id,
           name: p.name,
+          recordType: p.recordType,
           stages: p.stages.map((s) => ({ id: s.id, name: s.name })),
         }))}
         density={prefs.density}
         baseCurrency={baseCurrency}
         initialView={initialView}
         canManagePipelines={canManagePipelines(actor)}
+        lostReasonOptions={lostReasons.map((r) => ({ id: r.id, name: r.name }))}
       />
     </main>
   );
