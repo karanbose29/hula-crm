@@ -119,7 +119,9 @@ export async function applyOne(
       parsed.direction === undefined
         ? isSelfSent(parsed.fromEmail, ownAddress) === false
         : parsed.direction === "inbound";
-    if (thread.dealId !== null && arrived) {
+    const importedHistory =
+      args.importedAt !== undefined && (parsed.sentAt === null || parsed.sentAt <= args.importedAt);
+    if (thread.dealId !== null && arrived && !importedHistory) {
       ctx.arrivals.push({
         dealId: thread.dealId,
         threadId,
