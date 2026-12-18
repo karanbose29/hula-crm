@@ -14,11 +14,15 @@ export type ListBackfillThreads = (args: {
   signal: AbortSignal;
 }) => Promise<Result<BackfillThreadList, AppError>>;
 
-export function createBackfillThreadLister(token: string): ListBackfillThreads {
+export function createBackfillThreadLister(
+  token: string,
+  scope: "inbox" | "allMail" = "inbox",
+): ListBackfillThreads {
   return async ({ q, pageToken, signal }) => {
     signal.throwIfAborted();
     try {
-      const params = new URLSearchParams({ q, labelIds: "INBOX", includeSpamTrash: "false" });
+      const params = new URLSearchParams({ q, includeSpamTrash: "false" });
+      if (scope === "inbox") params.set("labelIds", "INBOX");
       if (pageToken !== undefined) params.set("pageToken", pageToken);
       const response = await fetch(`${GMAIL_THREADS_URL}?${params}`, {
         headers: { Authorization: `Bearer ${token}` },

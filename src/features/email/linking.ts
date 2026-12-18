@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import { env } from "@/config/env";
 import type { Db } from "@/db/client";
 import { deals, persons, pipelines } from "@/db/schema";
@@ -41,6 +41,10 @@ export function toVisiblePerson(row: {
   };
 }
 
+function personHasEmail(address: string): SQL {
+  return sql`(${persons.primaryEmail} = ${address} OR EXISTS (SELECT 1 FROM jsonb_array_elements(${persons.emails}) AS pe WHERE (pe->>'value')::citext = ${address}::citext))`;
+}
+
 export async function resolveLink(
   db: Db,
   args: ResolveLinkArgs,
@@ -51,14 +55,20 @@ export async function resolveLink(
   const externals = args.participants.filter((a) => isInternal(a) === false);
   if (externals.length === 0) return { kind: "internal" };
 
-  const personRows = await db
-    .select()
-    .from(persons)
-    .where(and(sql`${persons.primaryEmail} = ${args.fromEmail}`, isNull(persons.deletedAt)));
-  signal.throwIfAborted();
-
   const visible: MailboxVisibility = args.visible ?? ((record) => canSee(args.owner, record));
-  const visiblePeople = personRows.filter((r) => visible(toVisiblePerson(r)));
+  const candidates = [
+    ...new Set([args.fromEmail, ...externals].map((a) => a.trim().toLowerCase())),
+  ].filter((a) => a.length > 0 && isInternal(a) === false);
+  let visiblePeople: (typeof persons.$inferSelect)[] = [];
+  for (const address of candidates) {
+    const personRows = await db
+      .select()
+      .from(persons)
+      .where(and(personHasEmail(address), isNull(persons.deletedAt)));
+    signal.throwIfAborted();
+    visiblePeople = personRows.filter((r) => visible(toVisiblePerson(r)));
+    if (visiblePeople.length > 0) break;
+  }
   if (visiblePeople.length === 0) return { kind: "unmatched" };
   if (visiblePeople.length > 1) {
     return { kind: "ambiguous_contact", personIds: visiblePeople.map((p) => p.id) };

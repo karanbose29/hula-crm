@@ -5,6 +5,7 @@ export const IMPORT_REMINDER_MIN_LEAD_MS = 60_000;
 
 export const PGBOSS_QUEUE_EMAIL_SYNC = "email.sync";
 export const PGBOSS_QUEUE_EMAIL_SEND = "email.send.process";
+export const PGBOSS_QUEUE_EMAIL_UNLINKED_PURGE = "email.unlinked-purge";
 
 export const EMAIL_JOB_RETRY_LIMIT = 8;
 

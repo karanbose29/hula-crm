@@ -15,6 +15,7 @@ import {
   enqueueTeamBackfill,
   registerTeamBackfillWorker,
 } from "./teamBackfillJobs";
+import { registerUnlinkedPurgeJob } from "./unlinkedRetention";
 import { jitterFor, runSendJob, runSyncJob } from "./worker";
 
 interface SyncJobData {
@@ -37,6 +38,7 @@ export function syncJobError(accountId: string, cause: AppError): AppError {
 
 export async function registerEmailJobs(boss: PgBoss): Promise<void> {
   await registerTeamBackfillWorker(db, boss, new AbortController().signal);
+  await registerUnlinkedPurgeJob(boss);
   await boss.createQueue(PGBOSS_QUEUE_EMAIL_SYNC);
   await boss.createQueue(PGBOSS_QUEUE_EMAIL_SEND);
   const pendingTicks = pendingTicksVia(db);
