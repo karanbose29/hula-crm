@@ -10,8 +10,8 @@ const userinfoSchema = z.object({
   email_verified: z.boolean(),
   hd: z.string().nullable().default(null),
 });
-export const gmailOAuthDeps = {
-  exchangeCode: async (code: string, signal: AbortSignal) => {
+export function exchangeCodeFor(redirectUri: string) {
+  return async (code: string, signal: AbortSignal) => {
     const res = await fetch(GOOGLE_TOKEN_URL, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -19,7 +19,7 @@ export const gmailOAuthDeps = {
         code,
         client_id: env.GOOGLE_OAUTH_CLIENT_ID,
         client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET,
-        redirect_uri: `${env.BASE_URL}/api/gmail/oauth/callback`,
+        redirect_uri: redirectUri,
         grant_type: "authorization_code",
       }),
       signal,
@@ -41,7 +41,11 @@ export const gmailOAuthDeps = {
       refreshToken: t.data.refresh_token,
       scopes: (t.data.scope ?? "").split(" ").filter((s) => s.length > 0),
     });
-  },
+  };
+}
+
+export const gmailOAuthDeps = {
+  exchangeCode: exchangeCodeFor(`${env.BASE_URL}/api/gmail/oauth/callback`),
   fetchIdentity: async (accessToken: string, signal: AbortSignal) => {
     const res = await fetch(GOOGLE_USERINFO_URL, {
       headers: { Authorization: `Bearer ${accessToken}` },

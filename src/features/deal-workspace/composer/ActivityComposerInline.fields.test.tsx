@@ -122,17 +122,17 @@ it("re-adds a removed link via the Add link combobox", async () => {
   expect(lastPayload().orgId).toBe("o1");
 });
 
-it("includes a generated video call link in the submitted payload", async () => {
+it("includes a pasted video call link in the submitted payload", async () => {
   render(<ActivityComposerInline dealId="d1" personId={null} orgId="o1" onCreated={vi.fn()} />);
   fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "Sync" } });
   fireEvent.click(screen.getByRole("button", { name: "Video call" }));
-  fireEvent.click(screen.getByRole("button", { name: /video call link/i }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Video call link" }), {
+    target: { value: "https://meet.google.com/abc-defg-hij" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await vi.waitFor(() => expect(createActivityAction).toHaveBeenCalled());
-  const url = lastPayload().videoCallUrl;
-  expect(typeof url).toBe("string");
-  expect(url as string).toMatch(/^https:\/\/\S+$/);
+  expect(lastPayload().videoCallUrl).toBe("https://meet.google.com/abc-defg-hij");
 });
 
 it("collapses Location and Video call behind PD-style disclosure links by default", () => {
