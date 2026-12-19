@@ -20,27 +20,6 @@ export function activityDayDelta(nextActivityAt: Date, now: Date): number {
   return Math.round((utcMidnight(nextActivityAt) - utcMidnight(now)) / MS_PER_DAY);
 }
 
-const NO_ACTIVITY_TOOLTIP = "No activity scheduled";
-const UNKNOWN_SUBJECT = "Activity";
-
-function dayUnit(n: number): string {
-  return n === 1 ? "day" : "days";
-}
-
-export function activityTooltip(
-  subject: string | null,
-  nextActivityAt: Date | null,
-  now: Date,
-): string {
-  if (nextActivityAt === null) return NO_ACTIVITY_TOOLTIP;
-  const s = subject ?? UNKNOWN_SUBJECT;
-  const delta = activityDayDelta(nextActivityAt, now);
-  if (delta === 0) return `${s} · today`;
-  if (delta > 0) return `${s} · in ${delta} ${dayUnit(delta)}`;
-  const overdue = -delta;
-  return `${s} · ${overdue} ${dayUnit(overdue)} overdue`;
-}
-
 export const MAX_ROT_LEVEL = 3;
 
 function rotLevel(ageDays: number, rottingDays: number): number {

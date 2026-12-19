@@ -53,6 +53,15 @@ export const dealMoveInput = z.object({
   expectedUpdatedAt: z.string().datetime(),
 });
 
+export const dealPipelineMoveInput = z.object({
+  dealId: z.string().uuid(),
+  toPipelineId: z.string().uuid(),
+  toStageId: z.string().uuid(),
+  expectedUpdatedAt: z.string().datetime(),
+});
+
+export type DealPipelineMoveInput = z.infer<typeof dealPipelineMoveInput>;
+
 export const bulkStageInput = z.object({
   dealIds: z.array(z.string().uuid()).min(1).max(500),
   toStageId: z.string().uuid(),

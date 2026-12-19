@@ -29,6 +29,16 @@ describe("DragDropZones", () => {
     expect(screen.getByRole("region", { name: "Deal drop actions" })).not.toBeNull();
   });
 
+  it("pairs every zone's word with an icon and keeps Lost in the brand error colour", () => {
+    const { container } = wrap(true);
+    for (const zone of Array.from(container.querySelectorAll("[data-drop-zone]"))) {
+      expect(zone.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    }
+    const lost = container.querySelector("[data-drop-zone='deal-zone-lost']");
+    expect(lost?.className).toContain("text-status-error");
+    expect(lost?.className).not.toContain("uppercase");
+  });
+
   it("maps the won/lost zones to a deal status and other targets to null", () => {
     expect(zoneToStatus("deal-zone-won")).toBe("won");
     expect(zoneToStatus("deal-zone-lost")).toBe("lost");

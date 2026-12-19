@@ -10,6 +10,11 @@ export interface DealCloseInput {
   expectedUpdatedAt: string;
 }
 
+export interface DealCloseCallbacks {
+  onClosed: () => void;
+  onFailed: () => void;
+}
+
 export function useDealClose(pipelineId: string) {
   const client = useQueryClient();
   const key = BOARD_QUERY_KEY(pipelineId);
@@ -42,5 +47,11 @@ export function useDealClose(pipelineId: string) {
     },
   });
 
-  return { close: (input: DealCloseInput) => mutation.mutate(input) };
+  return {
+    close: (input: DealCloseInput, done?: DealCloseCallbacks) =>
+      mutation.mutate(input, {
+        onSuccess: (result) => (result.ok ? done?.onClosed() : done?.onFailed()),
+        onError: () => done?.onFailed(),
+      }),
+  };
 }

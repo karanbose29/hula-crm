@@ -203,7 +203,7 @@ describe("DealCard", () => {
     expect(screen.getByText("Hot")).toBeTruthy();
   });
 
-  it("shows a rotting badge with text when idle past the threshold", () => {
+  it("shows an idle note in words when idle past the threshold", () => {
     render(
       <DealCard
         card={baseCard}
@@ -216,11 +216,11 @@ describe("DealCard", () => {
         now={new Date("2026-06-20T00:00:00Z")}
       />,
     );
-    expect(screen.getByText(/19d/)).toBeTruthy();
-    expect(screen.getByLabelText(/rotting/i)).toBeTruthy();
+    expect(screen.getByText("Idle 19d")).toBeTruthy();
+    expect(screen.getByLabelText("Idle 19 days in this stage")).toBeTruthy();
   });
 
-  it("hides the description line in compact density but keeps the deal-title primary line", () => {
+  it("keeps the contact name under the deal title in compact density", () => {
     render(
       <DealCard
         card={baseCard}
@@ -234,6 +234,6 @@ describe("DealCard", () => {
       />,
     );
     expect(screen.getByText("Acme renewal")).toBeTruthy();
-    expect(screen.queryByText("Acme Inc, Jane Roe")).toBeNull();
+    expect(screen.getByText("Jane Roe")).toBeTruthy();
   });
 });

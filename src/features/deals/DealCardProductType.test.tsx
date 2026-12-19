@@ -29,14 +29,14 @@ describe("DealCard product type", () => {
   it("shows one product type's icon and name next to the amount and flag", () => {
     renderCard(["uniforms"]);
     const tags = screen.getAllByTestId("deal-card-product-type").map((t) => t.textContent);
-    expect(tags).toEqual(["🦺Uniforms"]);
+    expect(tags).toEqual(["Uniforms"]);
     expect(screen.getByTestId("deal-card-country").textContent).toContain("🇬🇧");
   });
 
   it("shows only the first product type and counts the rest", () => {
     renderCard(["dresses", "tshirts", "caps"]);
     const tags = screen.getAllByTestId("deal-card-product-type").map((t) => t.textContent);
-    expect(tags).toEqual(["👕T-shirts"]);
+    expect(tags).toEqual(["T-shirts"]);
     expect(screen.getByTestId("deal-card-product-type-more").textContent).toBe("+2");
   });
 
@@ -44,7 +44,7 @@ describe("DealCard product type", () => {
     renderCard(null);
     expect(screen.queryByTestId("deal-card-product-type")).toBeNull();
     expect(screen.getByTestId("deal-card-product-type-missing").textContent).toBe(
-      "⚠️Product type unknown",
+      "Product type unknown",
     );
   });
 
@@ -65,14 +65,14 @@ describe("DealCard product type", () => {
 
   it("shows Multiple and Not a product deal like any other type", () => {
     renderCard(["multiple"]);
-    expect(screen.getByTestId("deal-card-product-type").textContent).toBe("🧩Multiple");
+    expect(screen.getByTestId("deal-card-product-type").textContent).toBe("Multiple");
     cleanup();
     renderCard(["none"]);
-    expect(screen.getByTestId("deal-card-product-type").textContent).toBe("🚫Not a product deal");
+    expect(screen.getByTestId("deal-card-product-type").textContent).toBe("Not a product deal");
   });
 
   it("still shows product types on compact cards", () => {
     renderCard(["dresses"], "compact");
-    expect(screen.getByTestId("deal-card-product-type").textContent).toContain("👗");
+    expect(screen.getByTestId("deal-card-product-type").textContent).toBe("Dresses");
   });
 });

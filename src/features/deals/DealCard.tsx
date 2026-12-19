@@ -1,36 +1,17 @@
 import type React from "react";
-import { Tip } from "@/components/ui/tooltip";
 import { avatarColorClass, initials } from "@/lib/avatar";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { cn } from "@/lib/utils";
-import type { ActivityState } from "./cardIndicators";
-import { activityState, activityTooltip, rottingState } from "./cardIndicators";
+import { AlertRow, IdleNote, NextStepRow } from "./CardStatusParts";
+import { cardAlerts } from "./cardAlerts";
+import { rottingState } from "./cardIndicators";
 import { countryFlag } from "./countryFlag";
 import { DealStatusBadge } from "./DealStatusBadge";
 import type { BoardCard } from "./dealRepo";
+import { nextStepLine } from "./nextStepLine";
 import { ProductTypeTags } from "./ProductTypeTags";
 
-const STRINGS = {
-  roledescription: "draggable deal card",
-  activityCircle: {
-    upcoming: "bg-scheduled text-scheduled-foreground",
-    today: "bg-action text-action-foreground",
-    overdue: "bg-destructive text-destructive-foreground",
-    none: "bg-attention text-attention-foreground",
-  } satisfies Record<ActivityState, string>,
-  activityGlyph: {
-    upcoming: "›",
-    today: "›",
-    overdue: "›",
-    none: "!",
-  } satisfies Record<ActivityState, string>,
-} as const;
-
-const ROT_TINT: Record<number, string> = {
-  1: "bg-red-50 border-l-4 border-l-red-400 dark:bg-[#1e1113] dark:border-l-[#b91c1c]",
-  2: "bg-red-100 border-l-4 border-l-red-500 dark:bg-[#2a1416] dark:border-l-[#dc2626]",
-  3: "bg-red-200 border-l-4 border-l-red-600 dark:bg-[#3a181b] dark:border-l-[#ef4444]",
-} as const;
+const ROLE_DESCRIPTION = "draggable deal card";
 
 interface DealCardProps {
   card: BoardCard;
@@ -46,45 +27,69 @@ interface DealCardProps {
   elevated?: boolean;
 }
 
+function OwnerAvatar({ name, url }: { name: string; url?: string | null }): React.ReactNode {
+  if (url !== undefined && url !== null && url !== "") {
+    return (
+      // biome-ignore lint/performance/noImgElement: tiny board-card avatar, next/image not warranted
+      <img
+        src={url}
+        alt={`owner: ${name}`}
+        className="h-5 w-5 shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+      />
+    );
+  }
+  return (
+    <span
+      role="img"
+      aria-label={`owner: ${name}`}
+      className={cn(
+        "flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold uppercase",
+        avatarColorClass(name),
+      )}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
 export function DealCard(props: DealCardProps): React.ReactNode {
   const { card, ownerName, ownerAvatarUrl, personName, labels, rottingDays, density, now, onOpen } =
     props;
   const { elevated, currency } = props;
   const compact = density === "compact";
-  const activity = activityState(card.nextActivityAt, now);
-  const activityTip = activityTooltip(card.nextActivityTitle ?? null, card.nextActivityAt, now);
   const closed = card.status === "won" || card.status === "lost";
   const rot = rottingState(card.stageEnteredAt, closed ? null : rottingDays, now);
-
-  const primary = card.title;
   const country = countryFlag(card.country);
-  const descriptionLine = personName;
+  const alerts = cardAlerts(card);
+  const showFoot = !compact || rot.rotting;
 
   return (
     <button
       type="button"
-      aria-roledescription={STRINGS.roledescription}
+      aria-roledescription={ROLE_DESCRIPTION}
       aria-label={card.title}
       data-deal-id={card.id}
       onClick={onOpen}
       className={cn(
-        "w-full overflow-hidden rounded-lg border bg-card text-left shadow-sm transition-shadow hover:shadow-md",
+        "flex w-full flex-col overflow-hidden rounded-md border bg-card px-3 text-left shadow-sm transition-[box-shadow,border-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-md",
         onOpen !== undefined && "cursor-pointer hover:border-ring",
         elevated === true && "rotate-1 shadow-2xl ring-1 ring-ring/30",
-        compact ? "px-3 py-2" : "px-3 py-3",
-        rot.level > 0 && ROT_TINT[rot.level],
+        compact ? "gap-1 py-2" : "gap-1.5 py-3",
       )}
     >
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1 truncate text-sm font-medium leading-tight">{primary}</div>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="line-clamp-2 text-sm font-semibold leading-5 text-brand-indigo">
+            {card.title}
+          </div>
+          {personName !== null && (
+            <div className="truncate text-xs text-muted-foreground">{personName}</div>
+          )}
+        </div>
         <DealStatusBadge status={card.status} />
       </div>
 
-      {!compact && descriptionLine !== null && (
-        <div className="mt-0.5 truncate text-xs text-muted-foreground">{descriptionLine}</div>
-      )}
-
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         {card.value !== null && (
           <span className="font-semibold tabular-nums text-foreground">
             {formatCurrency(card.value, currency)}
@@ -99,7 +104,7 @@ export function DealCard(props: DealCardProps): React.ReactNode {
             {country.label}
           </span>
         )}
-        <ProductTypeTags raw={card.productTypes} expected={card.productTypeExpected === true} />
+        <ProductTypeTags raw={card.productTypes} />
         {labels.map((label) => (
           <span
             key={label.name}
@@ -111,53 +116,20 @@ export function DealCard(props: DealCardProps): React.ReactNode {
         ))}
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-xs">
-        {ownerAvatarUrl !== undefined && ownerAvatarUrl !== null && ownerAvatarUrl !== "" ? (
-          // biome-ignore lint/performance/noImgElement: tiny board-card avatar, next/image not warranted
-          <img
-            src={ownerAvatarUrl}
-            alt={`owner: ${ownerName}`}
-            className="h-5 w-5 shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-          />
-        ) : (
-          <span
-            role="img"
-            aria-label={`owner: ${ownerName}`}
-            className={cn(
-              "flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold uppercase",
-              avatarColorClass(ownerName),
-            )}
-          >
-            {initials(ownerName)}
-          </span>
-        )}
+      <AlertRow alerts={alerts} />
 
-        <span className="flex items-center gap-1">
-          <Tip label={activityTip} side="top">
-            <span
-              role="img"
-              aria-label={activityTip}
-              data-activity={activity}
-              className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold leading-none",
-                STRINGS.activityCircle[activity],
-              )}
-            >
-              <span aria-hidden="true">{STRINGS.activityGlyph[activity]}</span>
-            </span>
-          </Tip>
+      {!closed && (
+        <NextStepRow
+          line={nextStepLine(card.nextActivityAt, card.nextActivityTitle ?? null, now)}
+        />
+      )}
 
-          {rot.rotting && (
-            <span
-              role="status"
-              aria-label={`rotting, idle ${rot.ageDays} days`}
-              className="rounded bg-white/80 px-1 py-0.5 text-xs font-medium tabular-nums text-red-700 dark:bg-black/40 dark:text-red-300"
-            >
-              {rot.ageDays}d
-            </span>
-          )}
-        </span>
-      </div>
+      {showFoot && (
+        <div className="flex items-center justify-between">
+          {compact ? <span /> : <OwnerAvatar name={ownerName} url={ownerAvatarUrl} />}
+          {rot.rotting && <IdleNote days={rot.ageDays} />}
+        </div>
+      )}
     </button>
   );
 }

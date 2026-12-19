@@ -38,26 +38,25 @@ function renderAt(enteredAt: string) {
   );
 }
 
-describe("DealCard rot tint", () => {
-  it("tints the card light red at rot level 1 (just past the threshold)", () => {
+describe("DealCard idle note", () => {
+  it("names the idle days in words once the deal passes its stage limit", () => {
     renderAt("2026-06-13T00:00:00Z");
-    const card = screen.getByRole("button", { name: /Acme renewal/ });
-    expect(card.className).toContain("bg-red-50");
-    expect(card.className).not.toContain("bg-red-200");
+    expect(screen.getByText("Idle 7d")).not.toBeNull();
+    expect(screen.getByLabelText("Idle 7 days in this stage")).not.toBeNull();
   });
 
-  it("tints the card strong red at rot level 3 (most alerting)", () => {
-    renderAt("2026-06-08T00:00:00Z");
+  it("never tints the whole card, however long the deal has sat", () => {
+    renderAt("2026-05-01T00:00:00Z");
     const card = screen.getByRole("button", { name: /Acme renewal/ });
-    expect(card.className).toContain("bg-red-200");
+    expect(card.className).not.toMatch(/bg-red-\d/);
+    expect(card.className).not.toContain("border-l-4");
   });
 
-  it("never rots a closed deal, however long it has sat in its last stage", () => {
+  it("never marks a closed deal idle, however long it has sat in its last stage", () => {
     for (const status of ["won", "lost"] as const) {
-      cleanup();
-      render(
+      const { unmount } = render(
         <DealCard
-          card={{ ...baseCard, status, stageEnteredAt: new Date("2026-06-08T00:00:00Z") }}
+          card={{ ...baseCard, status, stageEnteredAt: new Date("2026-01-01T00:00:00Z") }}
           ownerName="A.K."
           personName={null}
           labels={[]}
@@ -67,15 +66,13 @@ describe("DealCard rot tint", () => {
           now={now}
         />,
       );
-      const card = screen.getByRole("button", { name: /Acme renewal/ });
-      expect(card.className, status).not.toMatch(/bg-red-\d/);
-      expect(screen.queryByRole("status", { name: /rotting/ }), status).toBeNull();
+      expect(screen.queryByText(/^Idle/), status).toBeNull();
+      unmount();
     }
   });
 
-  it("does not tint a healthy card (age at or below the threshold)", () => {
-    renderAt("2026-06-16T00:00:00Z");
-    const card = screen.getByRole("button", { name: /Acme renewal/ });
-    expect(card.className).not.toMatch(/bg-red-\d/);
+  it("shows no idle note at or below the stage limit", () => {
+    renderAt("2026-06-14T00:00:00Z");
+    expect(screen.queryByText(/^Idle/)).toBeNull();
   });
 });

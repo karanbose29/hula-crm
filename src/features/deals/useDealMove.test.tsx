@@ -109,4 +109,25 @@ describe("useDealMove", () => {
       );
     });
   });
+
+  it("reports a refused move so the board can say the save failed", async () => {
+    const { moveDealAction } = await import("./moveAction");
+    vi.mocked(moveDealAction).mockResolvedValue({ ok: false, error: { id: "E_DEAL_002" } });
+    const client = makeClient();
+    client.setQueryData(["board", "p1"], { cards: [{ ...baseCard }] } satisfies BoardData);
+    const onFailed = vi.fn();
+    const { result } = renderHook(() => useDealMove("p1", onFailed), { wrapper: wrapper(client) });
+
+    act(() => {
+      result.current.move({
+        dealId: "a",
+        toStageId: "s2",
+        beforePosition: null,
+        afterPosition: null,
+        expectedUpdatedAt: "2026-06-29T00:00:00.000Z",
+      });
+    });
+
+    await waitFor(() => expect(onFailed).toHaveBeenCalledTimes(1));
+  });
 });

@@ -1,8 +1,6 @@
 export const PRODUCT_TYPE_FIELD_NAME = "Product type";
 export const PRODUCT_TYPE_FIELD_KEY = "product_type";
 export const PRODUCT_TYPE_CARD_LIMIT = 1;
-export const PRODUCT_TYPE_MISSING_ICON = "⚠️";
-export const PRODUCT_TYPE_MISSING_LABEL = "Product type unknown";
 export const TSHIRT_PHRASE = /\b(?:t|tee)[- ]?shirts?\b/gi;
 export const TSHIRT_TOKEN = " tshirt ";
 
