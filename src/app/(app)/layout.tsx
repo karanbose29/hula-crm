@@ -23,7 +23,6 @@ import { isIntercomEnabled } from "@/features/intercom/settings";
 import { IdentifyUser } from "@/features/observability/IdentifyUser";
 import { timed } from "@/features/observability/serverTiming";
 import { RealtimeUrlProvider } from "@/features/realtime/RealtimeUrlProvider";
-import { VersionBanner } from "@/features/release/ui/VersionBanner";
 import { CommandPalette } from "@/features/search/ui/CommandPalette";
 import { BaseCurrencyProvider } from "@/features/settings/BaseCurrencyProvider";
 import { readBaseCurrency } from "@/features/settings/readBaseCurrency";
@@ -72,7 +71,6 @@ export default async function AppLayout({ children }: { children: ReactNode }): 
                   <FollowUpPromptProvider>
                     <div data-density={prefs.density} className="flex h-screen flex-col">
                       <CsrfRefresher hasCsrf={hasCsrf} />
-                      {ctx.actor.type === "admin" && <VersionBanner />}
                       <ReconnectBanner />
                       <TopBar
                         userId={ctx.actor.id}

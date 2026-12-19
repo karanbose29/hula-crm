@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +19,18 @@ import { SettingsNav } from "./SettingsNav";
 afterEach(cleanup);
 
 describe("SettingsNav", () => {
+  it("keeps the section menu to 192px so settings content starts closer to the edge", () => {
+    render(<SettingsNav isAdmin={true} canManageCompany={true} canImport={true} />);
+    const nav = screen.getByRole("navigation", { name: "Settings sections" });
+    expect(nav.className).toMatch(/\bw-48\b/);
+    expect(nav.className).not.toMatch(/\bw-56\b/);
+  });
+
+  it("separates the section menu from the content with a 16px gap", () => {
+    const layout = readFileSync(join(__dirname, "layout.tsx"), "utf8");
+    expect(layout).toContain('className="flex gap-4"');
+  });
+
   it("renders a leading icon on each nav item (Pipedrive parity)", () => {
     render(<SettingsNav isAdmin={true} canManageCompany={true} canImport={true} />);
     const profile = screen.getByRole("link", { name: /Personal preferences/ });

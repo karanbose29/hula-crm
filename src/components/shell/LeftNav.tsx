@@ -6,7 +6,6 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { Tip } from "@/components/ui/tooltip";
 import { NAV_PREF_COOKIE } from "@/constants/cookies";
-import { DOCS_SITE_URL } from "@/constants/docs";
 import { NAV_ITEMS, type NavKey } from "@/constants/nav";
 import { STRINGS } from "@/constants/strings";
 import { isOverlayOpen, isTypingTarget } from "@/features/shortcuts/shortcutTarget";
@@ -15,7 +14,6 @@ import {
   ActivitiesIcon,
   ContactsIcon,
   DashboardIcon,
-  DocsIcon,
   InboxIcon,
   LeadsIcon,
   PipelineIcon,
@@ -114,7 +112,7 @@ export function LeftNav({
       aria-label="Primary"
       className={cn(
         "flex shrink-0 flex-col gap-1 bg-slate-900 py-3 text-slate-300 transition-[width]",
-        expanded ? "w-56 items-stretch px-3" : "w-16 items-center",
+        expanded ? "w-48 items-stretch px-3" : "w-16 items-center",
       )}
     >
       {ITEMS.map((item) => {
@@ -156,15 +154,13 @@ export function LeftNav({
         );
       })}
 
-      <DocsLink expanded={expanded} />
-
       <button
         type="button"
         onClick={toggle}
         aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
         aria-expanded={expanded}
         className={cn(
-          "flex items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white",
+          "mt-auto flex items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white",
           expanded ? "h-10 gap-3 px-3" : "h-10 w-10 justify-center",
         )}
       >
@@ -173,26 +169,6 @@ export function LeftNav({
       </button>
     </nav>
   );
-}
-
-function DocsLink({ expanded }: { expanded: boolean }): React.ReactNode {
-  const label = STRINGS.nav.docs;
-  const el = (
-    <a
-      href={DOCS_SITE_URL}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-label={expanded ? undefined : label}
-      className={cn(
-        "mt-auto flex items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-white",
-        expanded ? "h-10 gap-3 px-3" : "h-10 w-10 justify-center",
-      )}
-    >
-      <DocsIcon />
-      <span className={cn("text-sm font-medium", expanded ? "" : "sr-only")}>{label}</span>
-    </a>
-  );
-  return expanded ? el : <Tip label={label}>{el}</Tip>;
 }
 
 function Chevron({ expanded }: { expanded: boolean }): React.ReactNode {

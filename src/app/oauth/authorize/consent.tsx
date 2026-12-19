@@ -23,7 +23,7 @@ export function Consent({ action, clientName, redirectUri }: ConsentProps): Reac
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">Connection request</p>
           <h1 className="text-balance text-2xl font-semibold">
-            Connect an application to warpdrive?
+            Connect an application to Hula CRM?
           </h1>
           <p className="text-pretty text-sm text-muted-foreground">
             It will be able to read and update CRM data your permissions allow. It cannot delete

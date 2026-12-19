@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { DOCS_SITE_URL } from "@/constants/docs";
 import { LeftNav } from "./LeftNav";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/pipeline" }));
@@ -33,7 +32,7 @@ afterEach(() => {
 
 describe("LeftNav", () => {
   test("server render honors initialExpanded so the width is correct at first paint (no reload flash)", () => {
-    expect(renderToStaticMarkup(<LeftNav initialExpanded />)).toMatch(/w-56\b/);
+    expect(renderToStaticMarkup(<LeftNav initialExpanded />)).toMatch(/w-48\b/);
     expect(renderToStaticMarkup(<LeftNav initialExpanded={false} />)).toMatch(/w-16\b/);
   });
 
@@ -72,7 +71,7 @@ describe("LeftNav", () => {
     render(<LeftNav />);
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).not.toBeNull();
     expect(screen.getByText("Pipeline").className).not.toContain("sr-only");
-    expect(screen.getByRole("navigation", { name: "Primary" }).className).toMatch(/w-56\b/);
+    expect(screen.getByRole("navigation", { name: "Primary" }).className).toMatch(/w-48\b/);
   });
 
   test("defaults to the collapsed rail on a small screen (no stored preference)", () => {
@@ -184,26 +183,15 @@ describe("LeftNav bracket shortcuts", () => {
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).not.toBeNull();
   });
 
-  test("links to the docs site in a new tab", () => {
+  test("has no Docs link, since the docs site describes upstream Warpdrive", () => {
     setViewport(true);
     render(<LeftNav />);
-    const docs = screen.getByRole("link", { name: "Docs" });
-    expect(docs.getAttribute("href")).toBe(DOCS_SITE_URL);
-    expect(docs.getAttribute("target")).toBe("_blank");
-    expect(docs.getAttribute("rel")).toContain("noreferrer");
+    expect(screen.queryByRole("link", { name: "Docs" })).toBeNull();
   });
 
-  test("the docs link sits directly above the collapse toggle", () => {
-    setViewport(true);
-    render(<LeftNav />);
-    const docs = screen.getByRole("link", { name: "Docs" });
-    const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
-    expect(docs.nextElementSibling).toBe(toggle);
-  });
-
-  test("keeps an accessible name for the docs link on the collapsed rail", () => {
+  test("keeps the collapse toggle pinned to the bottom of the rail", () => {
     setViewport(false);
     render(<LeftNav />);
-    expect(screen.getByRole("link", { name: "Docs" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Expand sidebar" }).className).toMatch(/\bmt-auto\b/);
   });
 });

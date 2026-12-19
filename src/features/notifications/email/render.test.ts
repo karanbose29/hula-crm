@@ -61,6 +61,8 @@ describe("renderNotificationEmail", () => {
       "Jane",
     );
     expect(out.subject).toContain("mentioned you");
+    expect(out.subject).toBe("Somebody mentioned you in Hula CRM");
+    expect(out.html).toContain(">Open in Hula CRM</a>");
     expect(out.text).toContain("Jane");
     expect(out.html).toContain("<");
   });

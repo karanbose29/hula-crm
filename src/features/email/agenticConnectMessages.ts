@@ -2,7 +2,7 @@ const MESSAGES: Record<string, string> = {
   E_AINBOX_001: "The agentic inbox rejected the client id or secret.",
   E_AINBOX_002: "That server is not the Warpdrive fork of agentic inbox.",
   E_AINBOX_003: "The agentic inbox has no mailbox with that address.",
-  E_AINBOX_008: "The agentic inbox sent a response Warpdrive could not read.",
+  E_AINBOX_008: "The agentic inbox sent a response Hula CRM could not read.",
   E_AINBOX_009: "Could not reach the agentic inbox. Check the base URL.",
   E_GMAIL_027: "That address is already connected as another mailbox.",
   E_GMAIL_028: "Check the fields: the base URL must be https and the address a valid email.",

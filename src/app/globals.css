@@ -50,8 +50,8 @@
   --color-link: var(--link);
 
   /*
-   * The one action green. --action, --save and --success all resolve to the same value now:
-   * green means confirm / save / won and nothing else. Disabled fills use the neutral pair.
+   * The one action colour: Hula indigo for primary buttons and save. --success stays green and
+   * marks won deals, not buttons. Disabled fills use the neutral pair.
    */
   --color-action: var(--action);
   --color-action-foreground: var(--action-foreground);
@@ -166,10 +166,10 @@
 
     /* Non-channel colours (used raw, not through hsl()). */
     --link: #4338ca;
-    --action: #047857;
+    --action: #19225d;
     --action-foreground: #ffffff;
     /* The inline-edit footer hardcodes white ink on these two, so both stay dark in night too. */
-    --save: #047857;
+    --save: #19225d;
     --attention: #fde68a;
     --attention-foreground: #78350f;
     /* Neutral on purpose: a booked activity needs no attention, so the badge should read as
@@ -226,9 +226,9 @@
     --disabled-foreground: 210 12.6% 59.6%;
 
     --link: #a5b4fc;
-    --action: #10b981;
+    --action: #a5b0f5;
     --action-foreground: #0b0f14;
-    --save: #047857;
+    --save: #3b48c4;
     --attention: #78350f;
     --attention-foreground: #fde68a;
     /* Inverted like attention: a dark ground would vanish into the night board. This is the same

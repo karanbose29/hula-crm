@@ -16,7 +16,7 @@ export default async function SettingsLayout({
     actor !== null && (actor.type === "admin" || actor.flags.has(PERMISSION_FLAGS.MANAGE));
   const canImport = actor !== null && can(actor, "data.import");
   return (
-    <div className="flex gap-6">
+    <div className="flex gap-4">
       <SettingsNav isAdmin={isAdmin} canManageCompany={canManageCompany} canImport={canImport} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

@@ -98,7 +98,7 @@ export function SettingsNav({
       : [MY_ACCOUNT];
 
   return (
-    <nav aria-label="Settings sections" className="w-56 shrink-0 space-y-4">
+    <nav aria-label="Settings sections" className="w-48 shrink-0 space-y-4">
       {sections.map((section) => (
         <div key={section.title}>
           <p className="mb-1 px-2 text-[13px] font-semibold uppercase text-muted-foreground">
