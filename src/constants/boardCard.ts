@@ -53,3 +53,24 @@ export const MOVE_DIALOG_COPY = {
     `${name}, stage ${String(index + 1)} of ${String(total)}${current ? ", current stage" : ""}`,
   cancel: "Cancel",
 } as const;
+
+export const PHONE_STEPS_COPY = {
+  title: "Next steps",
+  overdue: "Overdue",
+  today: "Today",
+  none: "No next step",
+  empty: "Nothing overdue or due today. Every open deal has a next step.",
+  done: "Done",
+  addStep: "Add step",
+  doneToast: (title: string): string => `Marked "${title}" done`,
+  addedToast: (title: string): string => `Added next step for "${title}"`,
+  dialogTitle: "Add next step",
+  subjectLabel: "What's the next step?",
+  dueLabel: "Due",
+  subjectRequired: "Describe the next step.",
+  save: "Add step",
+  cancel: "Cancel",
+  dueToday: "Today",
+  dueTomorrow: "Tomorrow",
+  dueNextWeek: "Next week",
+} as const;

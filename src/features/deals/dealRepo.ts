@@ -59,6 +59,7 @@ export interface BoardCard {
   productTypeExpected?: boolean;
   nextActivityAt: Date | null;
   nextActivityTitle?: string | null;
+  nextActivityId?: string | null;
   lastActivityAt: Date | null;
   expectedCloseDate?: string | null;
   stageEnteredAt: Date;
@@ -115,6 +116,7 @@ export async function getBoardColumns(
       (p.record_type = 'buyer' AND lower(p.name) NOT LIKE ${`${PRODUCT_TYPE_SKIPPED_PIPELINE_PREFIX}%`}) AS "productTypeExpected",
       d.next_activity_at   AS "nextActivityAt",
       na.subject           AS "nextActivityTitle",
+      na.id                AS "nextActivityId",
       d.last_activity_at   AS "lastActivityAt",
       d.expected_close_date AS "expectedCloseDate",
       d.stage_entered_at   AS "stageEnteredAt",
@@ -128,7 +130,7 @@ export async function getBoardColumns(
     -- Soonest OPEN, DATED activity's subject: the same predicate recomputeNextActivity uses, so the
     -- title always pairs with next_activity_at. LATERAL keeps it one row per deal (no fan-out).
     LEFT JOIN LATERAL (
-      SELECT a.subject
+      SELECT a.id, a.subject
       FROM activities a
       WHERE a.deal_id = d.id
         AND a.done = false

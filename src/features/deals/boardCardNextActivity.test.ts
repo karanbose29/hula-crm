@@ -49,28 +49,32 @@ describe("board card next-activity title", () => {
       const [type] = await db.select().from(activityTypes).where(eq(activityTypes.key, "call"));
       if (!type) throw new Error("no system 'call' activity type");
 
-      await db.insert(activities).values([
-        {
-          typeId: type.id,
-          subject: "Prep the renewal quote",
-          dueAt: new Date("2026-08-01T09:00:00Z"),
-          ownerId: owner.id,
-          assigneeId: owner.id,
-          dealId: deal.id,
-        },
-        {
-          typeId: type.id,
-          subject: "Call Acme back",
-          dueAt: new Date("2026-07-25T09:00:00Z"),
-          ownerId: owner.id,
-          assigneeId: owner.id,
-          dealId: deal.id,
-        },
-      ]);
+      const inserted = await db
+        .insert(activities)
+        .values([
+          {
+            typeId: type.id,
+            subject: "Prep the renewal quote",
+            dueAt: new Date("2026-08-01T09:00:00Z"),
+            ownerId: owner.id,
+            assigneeId: owner.id,
+            dealId: deal.id,
+          },
+          {
+            typeId: type.id,
+            subject: "Call Acme back",
+            dueAt: new Date("2026-07-25T09:00:00Z"),
+            ownerId: owner.id,
+            assigneeId: owner.id,
+            dealId: deal.id,
+          },
+        ])
+        .returning();
 
       const { cards } = await getBoardColumns(db, admin(owner.id), pipe.pipeline.id, signal);
       const card = cards.find((c) => c.title === "Acme deal");
       expect(card?.nextActivityTitle).toBe("Call Acme back");
+      expect(card?.nextActivityId).toBe(inserted.find((a) => a.subject === "Call Acme back")?.id);
     });
   });
 
@@ -97,6 +101,7 @@ describe("board card next-activity title", () => {
       const { cards } = await getBoardColumns(db, admin(owner.id), pipe.pipeline.id, signal);
       const card = cards.find((c) => c.title === "Quiet deal");
       expect(card?.nextActivityTitle ?? null).toBeNull();
+      expect(card?.nextActivityId ?? null).toBeNull();
     });
   });
 });

@@ -34,6 +34,7 @@ import { resolveNeighbors } from "./dragNeighbors";
 import { MoveDealDialog } from "./MoveDealDialog";
 import { movablePipelines } from "./movablePipelines";
 import { NewDealButton } from "./NewDealButton";
+import { PhoneNextSteps } from "./PhoneNextSteps";
 import { useBoardClose } from "./useBoardClose";
 import { useBoardDerived } from "./useBoardDerived";
 import { useBoardPipelineMove } from "./useBoardPipelineMove";
@@ -168,67 +169,79 @@ export function Board(props: BoardProps): React.ReactNode {
     <div className="flex h-full flex-col">
       <div ref={liveRef} aria-live="assertive" aria-atomic="true" className="sr-only" />
 
-      <BoardHeader
-        pipelineId={pipelineId}
-        pipelines={pipelines}
-        stages={stages}
-        selfActorId={selfActorId}
-        owners={owners}
-        totalValue={String(boardTotal)}
-        dealCount={shownCards.length}
-        currency={baseCurrency}
-        view={view}
-        addSlot={addDeal}
-        onPreviewFilter={setPreviewDefinition}
-        canManagePipelines={props.canManagePipelines}
-      />
+      <div className="md:hidden">
+        <PhoneNextSteps
+          cards={shownCards}
+          stageNameById={stageNameById}
+          now={now}
+          stepTypeId={props.stepTypeId ?? null}
+          onChanged={() => void refetch()}
+        />
+      </div>
 
-      <DndContext
-        id={`board-${pipelineId}`}
-        sensors={sensors}
-        onDragStart={onDragStart}
-        onDragCancel={() => {
-          capture(EVENTS.boardDragCancelled, { route: currentRoute() });
-          setDragActive(false);
-          setActiveId(null);
-        }}
-        onDragEnd={onDragEnd}
-        accessibility={{ announcements: boardAnnouncements(cardTitleById, stageNameById) }}
-      >
-        {emptyKind !== "none" && (
-          <BoardEmpty kind={emptyKind} onClearFilters={view.clearFilters} addSlot={addDeal} />
-        )}
-        {emptyKind !== "filtered" && (
-          <BoardStages
-            stages={stages}
-            sumsByStage={sumsByStage}
-            sortedByStage={sortedByStage}
-            density={density}
-            now={now}
-            pipelineId={pipelineId}
-            pipelines={pipelines}
-            baseCurrency={baseCurrency}
-          />
-        )}
+      <div data-board-desktop className="hidden min-h-0 flex-1 flex-col md:flex">
+        <BoardHeader
+          pipelineId={pipelineId}
+          pipelines={pipelines}
+          stages={stages}
+          selfActorId={selfActorId}
+          owners={owners}
+          totalValue={String(boardTotal)}
+          dealCount={shownCards.length}
+          currency={baseCurrency}
+          view={view}
+          addSlot={addDeal}
+          onPreviewFilter={setPreviewDefinition}
+          canManagePipelines={props.canManagePipelines}
+        />
 
-        <DragDropZones active={dragActive} />
-
-        <DragOverlay>
-          {activeCard !== undefined ? (
-            <DealCard
-              card={activeCard}
-              ownerName={activeCard.ownerName ?? "?"}
-              personName={activeCard.personName ?? null}
-              labels={resolveLabels(activeCard.labels)}
-              rottingDays={null}
+        <DndContext
+          id={`board-${pipelineId}`}
+          sensors={sensors}
+          onDragStart={onDragStart}
+          onDragCancel={() => {
+            capture(EVENTS.boardDragCancelled, { route: currentRoute() });
+            setDragActive(false);
+            setActiveId(null);
+          }}
+          onDragEnd={onDragEnd}
+          accessibility={{ announcements: boardAnnouncements(cardTitleById, stageNameById) }}
+        >
+          {emptyKind !== "none" && (
+            <BoardEmpty kind={emptyKind} onClearFilters={view.clearFilters} addSlot={addDeal} />
+          )}
+          {emptyKind !== "filtered" && (
+            <BoardStages
+              stages={stages}
+              sumsByStage={sumsByStage}
+              sortedByStage={sortedByStage}
               density={density}
               now={now}
-              currency={baseCurrency}
-              elevated
+              pipelineId={pipelineId}
+              pipelines={pipelines}
+              baseCurrency={baseCurrency}
             />
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+          )}
+
+          <DragDropZones active={dragActive} />
+
+          <DragOverlay>
+            {activeCard !== undefined ? (
+              <DealCard
+                card={activeCard}
+                ownerName={activeCard.ownerName ?? "?"}
+                personName={activeCard.personName ?? null}
+                labels={resolveLabels(activeCard.labels)}
+                rottingDays={null}
+                density={density}
+                now={now}
+                currency={baseCurrency}
+                elevated
+              />
+            ) : null}
+          </DragOverlay>
+        </DndContext>
+      </div>
 
       {closeFlow.dialog}
 
