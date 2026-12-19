@@ -32,7 +32,7 @@ const CONTENT: Record<string, ActionErrorContent> = {
     body: "It already has a deal. Refresh the page to see the current state.",
   },
   [ERROR_IDS.UI_STALE_BUILD]: {
-    title: "Warpdrive was updated",
+    title: "Hula CRM was updated",
     body: "This page is out of date. Reload the page, then try again. (E_UI_002)",
   },
   [ERROR_IDS.UI_ACTION_UNCONFIRMED]: {

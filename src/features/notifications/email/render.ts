@@ -17,7 +17,7 @@ function escapeHtml(s: string): string {
 
 function wrap(line: string, link: string): { text: string; html: string } {
   const text = `${line}\n\nOpen: ${link}`;
-  const html = `<p>${escapeHtml(line)}</p><p><a href="${escapeHtml(link)}">Open in Warpdrive</a></p>`;
+  const html = `<p>${escapeHtml(line)}</p><p><a href="${escapeHtml(link)}">Open in Hula CRM</a></p>`;
   return { text, html };
 }
 
@@ -34,11 +34,11 @@ export function renderNotificationEmail(
 
   switch (row.type) {
     case "mention":
-      subject = "Somebody mentioned you in Warpdrive";
+      subject = "Somebody mentioned you in Hula CRM";
       line = `${recipientName}, somebody mentioned you.`;
       break;
     case "activity_assigned":
-      subject = "An activity was assigned to you in Warpdrive";
+      subject = "An activity was assigned to you in Hula CRM";
       line = `${recipientName}, an activity was assigned to you.`;
       break;
     case "activity_reminder": {
@@ -69,7 +69,7 @@ export function renderNotificationEmail(
       line = `${recipientName}, a deal was marked as lost.`;
       break;
     case "comment_reply":
-      subject = "Someone replied to your comment in Warpdrive";
+      subject = "Someone replied to your comment in Hula CRM";
       line = `${recipientName}, somebody replied to your comment.`;
       break;
     case "deal_email_received": {
@@ -80,7 +80,7 @@ export function renderNotificationEmail(
       break;
     }
     default: {
-      subject = "Warpdrive notification";
+      subject = "Hula CRM notification";
       line = `${recipientName}, you have a new notification.`;
     }
   }

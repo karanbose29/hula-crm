@@ -22,8 +22,8 @@ export const DROP_ZONES: ReadonlyArray<{
   {
     id: "deal-zone-won",
     label: "Won",
-    tone: "text-action",
-    over: "bg-action/10 border-action",
+    tone: "text-success",
+    over: "bg-success/10 border-success",
     icon: CircleCheck,
   },
   {

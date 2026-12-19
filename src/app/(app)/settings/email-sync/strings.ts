@@ -1,6 +1,6 @@
 export const EMAIL_SYNC_STRINGS = {
   title: "Email sync",
-  intro: "Connect your Google Workspace mailbox to sync email into Warpdrive.",
+  intro: "Connect your Google Workspace mailbox to sync email into Hula CRM.",
   statusConnected: "Connected",
   statusDisconnected: "Disconnected",
   statusError: "Needs attention",

@@ -114,7 +114,7 @@ export function LeftNav({
       aria-label="Primary"
       className={cn(
         "flex shrink-0 flex-col gap-1 bg-slate-900 py-3 text-slate-300 transition-[width]",
-        expanded ? "w-56 items-stretch px-3" : "w-16 items-center",
+        expanded ? "w-48 items-stretch px-3" : "w-16 items-center",
       )}
     >
       {ITEMS.map((item) => {

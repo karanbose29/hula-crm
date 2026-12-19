@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe("LeftNav", () => {
   test("server render honors initialExpanded so the width is correct at first paint (no reload flash)", () => {
-    expect(renderToStaticMarkup(<LeftNav initialExpanded />)).toMatch(/w-56\b/);
+    expect(renderToStaticMarkup(<LeftNav initialExpanded />)).toMatch(/w-48\b/);
     expect(renderToStaticMarkup(<LeftNav initialExpanded={false} />)).toMatch(/w-16\b/);
   });
 
@@ -72,7 +72,7 @@ describe("LeftNav", () => {
     render(<LeftNav />);
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).not.toBeNull();
     expect(screen.getByText("Pipeline").className).not.toContain("sr-only");
-    expect(screen.getByRole("navigation", { name: "Primary" }).className).toMatch(/w-56\b/);
+    expect(screen.getByRole("navigation", { name: "Primary" }).className).toMatch(/w-48\b/);
   });
 
   test("defaults to the collapsed rail on a small screen (no stored preference)", () => {

@@ -37,7 +37,7 @@ describe("settleAction", () => {
 describe("actionFailureMessage", () => {
   it("asks for a reload on a stale build", () => {
     expect(actionFailureMessage(COPY, ERROR_IDS.UI_STALE_BUILD)).toBe(
-      "Warpdrive was updated while this page was open. Reload the page, then convert the lead again. (E_UI_002)",
+      "Hula CRM was updated while this page was open. Reload the page, then convert the lead again. (E_UI_002)",
     );
   });
 

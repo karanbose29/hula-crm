@@ -2,7 +2,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DragDropZones, zoneToStatus, zoneTransition } from "./DragDropZones";
+import { DROP_ZONES, DragDropZones, zoneToStatus, zoneTransition } from "./DragDropZones";
 
 afterEach(cleanup);
 
@@ -37,6 +37,12 @@ describe("DragDropZones", () => {
     const lost = container.querySelector("[data-drop-zone='deal-zone-lost']");
     expect(lost?.className).toContain("text-status-error");
     expect(lost?.className).not.toContain("uppercase");
+  });
+
+  it("keeps Won in success green so it never matches the indigo Move zone", () => {
+    const won = DROP_ZONES.find((z) => z.id === "deal-zone-won");
+    expect(won?.tone).toBe("text-success");
+    expect(won?.over).toBe("bg-success/10 border-success");
   });
 
   it("maps the won/lost zones to a deal status and other targets to null", () => {

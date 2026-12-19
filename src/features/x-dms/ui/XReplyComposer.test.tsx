@@ -132,7 +132,7 @@ it("asks for a reload when the page outlived its deploy", async () => {
   await user.click(screen.getByRole("button", { name: "Send" }));
   expect(
     await screen.findByText(
-      "Warpdrive was updated while this page was open. Reload the page, then send again.",
+      "Hula CRM was updated while this page was open. Reload the page, then send again.",
     ),
   ).toBeInTheDocument();
   expect(screen.getByText(/E_UI_002/)).toBeInTheDocument();
@@ -146,7 +146,7 @@ it("clears the text and says the reply will appear after sync when it was sent b
   await user.click(screen.getByRole("button", { name: "Send" }));
   expect(
     await screen.findByText(
-      "Sent, but Warpdrive could not record it yet. It will appear after the next sync.",
+      "Sent, but Hula CRM could not record it yet. It will appear after the next sync.",
     ),
   ).toBeInTheDocument();
   expect(screen.getByText(/E_X_011/)).toBeInTheDocument();

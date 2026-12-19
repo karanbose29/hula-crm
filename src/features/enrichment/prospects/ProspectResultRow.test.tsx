@@ -80,7 +80,7 @@ describe("ProspectResultRow", () => {
         }),
       ),
     );
-    expect(screen.getByRole("link", { name: "Already in Warpdrive" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Already in Hula CRM" })).toHaveAttribute(
       "href",
       "/contacts/people/abc",
     );
@@ -89,7 +89,7 @@ describe("ProspectResultRow", () => {
 
   it("shows no badge for a person we do not hold", () => {
     render(row(profile()));
-    expect(screen.queryByText("Already in Warpdrive")).not.toBeInTheDocument();
+    expect(screen.queryByText("Already in Hula CRM")).not.toBeInTheDocument();
   });
 
   it("disables the checkbox when the selection is full", () => {

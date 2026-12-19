@@ -28,7 +28,7 @@ export async function settleAction<R>(call: () => Promise<R>): Promise<R | Actio
 
 export function actionFailureMessage(copy: ActionFailureCopy, errorId: string): string {
   if (errorId === ERROR_IDS.UI_STALE_BUILD) {
-    return `Warpdrive was updated while this page was open. Reload the page, then ${copy.retry} again. (${errorId})`;
+    return `Hula CRM was updated while this page was open. Reload the page, then ${copy.retry} again. (${errorId})`;
   }
   if (errorId === ERROR_IDS.UI_ACTION_UNCONFIRMED) {
     return `We could not confirm ${copy.unconfirmed}. ${copy.check} (${errorId})`;

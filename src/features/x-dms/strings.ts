@@ -20,8 +20,8 @@ export const X_DM_STRINGS = {
     "This reply may have been sent. Check the conversation after the next sync before sending it again.",
   sendFailed: "The reply was not sent.",
   sentNotRecorded:
-    "Sent, but Warpdrive could not record it yet. It will appear after the next sync.",
-  staleBuild: "Warpdrive was updated while this page was open. Reload the page, then send again.",
+    "Sent, but Hula CRM could not record it yet. It will appear after the next sync.",
+  staleBuild: "Hula CRM was updated while this page was open. Reload the page, then send again.",
   unreadable: "Message could not be read",
   unreadableEncrypted: "This message was encrypted with an earlier key and can't be read",
   encryptedUnlockHint: "An admin can unlock encrypted messages in Settings.",
