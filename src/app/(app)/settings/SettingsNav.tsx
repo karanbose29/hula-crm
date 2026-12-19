@@ -2,6 +2,7 @@
 import {
   Bell,
   Building2,
+  CalendarDays,
   Eye,
   type LucideIcon,
   Mail,
@@ -39,6 +40,7 @@ const MY_ACCOUNT: NavSection = {
     { href: "/settings/profile", label: STRINGS.settings.profile, icon: User },
     { href: "/settings/notifications", label: STRINGS.settings.notifications, icon: Bell },
     { href: "/settings/email-sync", label: STRINGS.settings.emailSync, icon: MailCheck },
+    { href: "/settings/calendar", label: STRINGS.settings.calendarSync, icon: CalendarDays },
     { href: "/settings/email", label: STRINGS.settings.emailTemplates, icon: Mail },
     { href: "/settings/connections", label: STRINGS.settings.connectedApps, icon: Plug },
   ],

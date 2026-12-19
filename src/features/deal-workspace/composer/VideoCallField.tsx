@@ -1,45 +1,57 @@
 "use client";
-import { Video, X } from "lucide-react";
+import { ExternalLink, Video, X } from "lucide-react";
 import type React from "react";
+import { Input } from "@/components/ui/Input";
 
 interface Props {
   value: string;
   onChange: (v: string) => void;
 }
 
-const VIDEO_CALL_LINK_BASE = "https://meet.warpdrive.app/";
+const LABEL = "Video call link";
+const PLACEHOLDER = "Paste a Google Meet link";
+const JOIN_LABEL = "Join video call";
+const REMOVE_LABEL = "Remove video call link";
 
-function generateVideoCallLink(): string {
-  return `${VIDEO_CALL_LINK_BASE}${crypto.randomUUID()}`;
+function isOpenableLink(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === "https:" && url.hostname.includes(".");
 }
 
 export function VideoCallField({ value, onChange }: Props): React.ReactNode {
-  if (value === "") {
-    return (
-      <button
-        type="button"
-        onClick={() => onChange(generateVideoCallLink())}
-        className="inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm text-muted-foreground transition-transform hover:text-foreground active:scale-[0.96]"
-      >
-        <Video className="h-4 w-4" />
-        Add video call link
-      </button>
-    );
-  }
   return (
     <div className="flex items-center gap-1.5 text-sm">
-      <Video className="h-4 w-4 shrink-0 text-muted-foreground" />
-      <a href={value} className="truncate text-primary hover:underline">
-        {value}
-      </a>
-      <button
-        type="button"
-        aria-label="Remove video call link"
-        onClick={() => onChange("")}
-        className="rounded text-muted-foreground hover:text-foreground"
-      >
-        <X className="h-4 w-4" />
-      </button>
+      <Video aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <Input
+        type="url"
+        inputMode="url"
+        aria-label={LABEL}
+        placeholder={PLACEHOLDER}
+        value={value}
+        onChange={(e) => onChange(e.target.value.trim())}
+      />
+      {isOpenableLink(value) && (
+        <a
+          href={value}
+          target="_blank"
+          rel="noreferrer noopener"
+          aria-label={JOIN_LABEL}
+          className="shrink-0 rounded text-muted-foreground hover:text-foreground"
+        >
+          <ExternalLink aria-hidden="true" className="h-4 w-4" />
+        </a>
+      )}
+      {value !== "" && (
+        <button
+          type="button"
+          aria-label={REMOVE_LABEL}
+          onClick={() => onChange("")}
+          className="shrink-0 rounded text-muted-foreground hover:text-foreground"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }

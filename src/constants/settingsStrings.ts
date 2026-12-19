@@ -89,6 +89,7 @@ export const SETTINGS_STRINGS = {
   companySettingsDescription:
     "Manage workspace defaults, activity catalogs, lost reasons, and labels.",
   emailSync: "Email sync",
+  calendarSync: "Calendar",
   connectedApps: "Connected apps",
   connectedAppsDescription: "Review and revoke apps that can access Warpdrive as your account.",
   connectedAppsList: "Authorized apps",

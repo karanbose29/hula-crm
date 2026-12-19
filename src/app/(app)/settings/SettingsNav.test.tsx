@@ -39,6 +39,14 @@ describe("SettingsNav", () => {
     expect(idle.className).toContain("text-foreground");
   });
 
+  it("links Calendar, right after Email sync, from every account settings menu", () => {
+    render(<SettingsNav isAdmin={false} canManageCompany={false} canImport={false} />);
+    const calendar = screen.getByRole("link", { name: /^Calendar$/ });
+    expect(calendar).toHaveAttribute("href", "/settings/calendar");
+    const emailSync = screen.getByRole("link", { name: /Email sync/ });
+    expect(emailSync.closest("li")?.nextElementSibling?.contains(calendar)).toBe(true);
+  });
+
   it("links Connected apps from every account settings menu", () => {
     render(<SettingsNav isAdmin={false} canManageCompany={false} canImport={false} />);
     expect(screen.getByRole("link", { name: /Connected apps/ })).toHaveAttribute(

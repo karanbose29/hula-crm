@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   PGBOSS_QUEUE_BREVO_SYNC,
+  PGBOSS_QUEUE_CALENDAR_SYNC,
   PGBOSS_QUEUE_EMAIL_SEND,
   PGBOSS_QUEUE_EMAIL_SYNC,
   PGBOSS_QUEUE_EMAIL_UNLINKED_PURGE,
@@ -99,6 +100,11 @@ describe("registerAllJobs", () => {
       expect(fakeBoss.schedules.some((s) => s.name === PGBOSS_QUEUE_RELEASE_CHECK)).toBe(true);
       expect(fakeBoss.schedules.some((s) => s.name === PGBOSS_QUEUE_EMAIL_UNLINKED_PURGE)).toBe(
         true,
+      );
+
+      expect(queueNames).toContain(PGBOSS_QUEUE_CALENDAR_SYNC);
+      expect(fakeBoss.schedules.find((s) => s.name === PGBOSS_QUEUE_CALENDAR_SYNC)?.cron).toBe(
+        "*/2 * * * *",
       );
 
       expect(queueNames).toContain(PGBOSS_QUEUE_INTERCOM_DEAL_SEARCH);

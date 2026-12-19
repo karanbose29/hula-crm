@@ -4,6 +4,7 @@ export * from "./activityParticipants";
 export * from "./activityTypes";
 export * from "./actors";
 export * from "./brevo";
+export * from "./calendar";
 export * from "./changeLogs";
 export * from "./comments";
 export * from "./contactFollowers";
