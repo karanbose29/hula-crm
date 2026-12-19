@@ -27,6 +27,10 @@ const CONTENT: Record<string, DealActionErrorContent> = {
     title: "Your session expired",
     body: "Please sign in again to continue.",
   },
+  [ERROR_IDS.DEAL_LOST_REASON_MISSING]: {
+    title: "A lost reason is required",
+    body: "Choose a lost reason, or describe it, before marking this deal lost.",
+  },
   E_AUTH_CSRF: {
     title: "Your session expired",
     body: "Please refresh the page and try again.",

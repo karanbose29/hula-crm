@@ -29,4 +29,11 @@ describe("dealActionErrorContent", () => {
     const { body } = dealActionErrorContent();
     expect(body.length).toBeGreaterThan(0);
   });
+
+  it("explains a refused Lost in words that say what to do", () => {
+    expect(dealActionErrorContent("E_DEAL_023")).toEqual({
+      title: "A lost reason is required",
+      body: "Choose a lost reason, or describe it, before marking this deal lost.",
+    });
+  });
 });

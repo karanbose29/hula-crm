@@ -130,8 +130,8 @@ it("opens a centered Mark as Lost dialog and submits a free-text comment when no
   expect(lostBtn).toBeEnabled();
   fireEvent.click(lostBtn);
   const dialog = await screen.findByRole("dialog");
-  expect(dialog).toHaveTextContent("Mark as Lost");
-  fireEvent.change(screen.getByLabelText("Comments (optional)"), {
+  expect(dialog).toHaveTextContent("Mark as lost");
+  fireEvent.change(screen.getByLabelText("Why was this deal lost?"), {
     target: { value: "Went with a competitor" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Mark as lost" }));
@@ -156,7 +156,7 @@ it("sends the preset reason and the comment together (they coexist, Pipedrive pa
   await screen.findByRole("dialog");
   fireEvent.click(screen.getByLabelText("Lost reason"));
   fireEvent.click(screen.getByText("Too expensive"));
-  fireEvent.change(screen.getByLabelText("Comments (optional)"), {
+  fireEvent.change(screen.getByLabelText("Details"), {
     target: { value: "Budget cut mid-quarter" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Mark as lost" }));
@@ -168,7 +168,7 @@ it("sends the preset reason and the comment together (they coexist, Pipedrive pa
   });
 });
 
-it("submits a no-reason Lost when both the preset and comment are left empty", async () => {
+it("refuses a Lost with no reason and says why", async () => {
   render(
     <DealCloseActions
       dealId="d1"
@@ -179,12 +179,8 @@ it("submits a no-reason Lost when both the preset and comment are left empty", a
   );
   fireEvent.click(screen.getByRole("button", { name: "Lost" }));
   fireEvent.click(await screen.findByRole("button", { name: "Mark as lost" }));
-  await waitFor(() => expect(markLostAction).toHaveBeenCalledTimes(1));
-  expect(markLostAction.mock.calls[0]?.[0]).toEqual({
-    dealId: "d1",
-    lostReasonId: null,
-    lostReason: null,
-  });
+  expect(screen.getByRole("alert").textContent).toBe("Choose why this deal was lost.");
+  expect(markLostAction).not.toHaveBeenCalled();
 });
 
 it("shows the lost reason and comment on a closed lost deal (read-back, not silently dropped)", () => {
@@ -252,7 +248,10 @@ it("surfaces the error when Lost is denied (no silent swallow)", async () => {
   } as never);
   render(<DealCloseActions {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "Lost" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Mark as lost" }));
+  await screen.findByRole("dialog");
+  fireEvent.click(screen.getByLabelText("Lost reason"));
+  fireEvent.click(screen.getByText("Budget"));
+  fireEvent.click(screen.getByRole("button", { name: "Mark as lost" }));
   await waitFor(() => expect(reportError).toHaveBeenCalledWith("E_PERM_001"));
 });
 

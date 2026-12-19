@@ -24,7 +24,7 @@ export interface BoardLostChoice {
 }
 
 interface BoardLostDialogProps {
-  dealTitle: string;
+  dealTitle?: string;
   options: Array<{ id: string; name: string }>;
   pending: boolean;
   onCancel: () => void;
@@ -59,10 +59,13 @@ export function BoardLostDialog(props: BoardLostDialogProps): React.ReactNode {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
-      <DialogContent className="max-w-md">
+      <DialogContent
+        className="max-w-md"
+        {...(dealTitle === undefined ? { "aria-describedby": undefined } : {})}
+      >
         <DialogHeader>
           <DialogTitle>{LOST_FORM_COPY.title}</DialogTitle>
-          <DialogDescription>{dealTitle}</DialogDescription>
+          {dealTitle !== undefined && <DialogDescription>{dealTitle}</DialogDescription>}
         </DialogHeader>
         <div className="flex flex-col gap-4">
           {hasPresets && (

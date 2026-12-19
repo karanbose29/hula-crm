@@ -87,7 +87,7 @@ it("markLost logs a free-text-only reason", async () => {
   expect(entry.newValue).toEqual({ value: "lost", reason: null, comment: "Budget cut" });
 });
 
-it("markLost with no reason logs the plain status string", async () => {
+it("markLost with no reason is refused and writes nothing to the history", async () => {
   const { dealId, actor } = await seedDeal("Lost with no reason");
 
   const r = await markLost(
@@ -97,11 +97,10 @@ it("markLost with no reason logs the plain status string", async () => {
     { lostReasonId: null, lostReason: null },
     new AbortController().signal,
   );
-  expect(r.ok).toBe(true);
+  expect(r.ok).toBe(false);
 
-  const entry = await statusEntry(dealId);
-  expect(entry.newValue).toBe("lost");
-  expect(formatChangeLabel({ field: CHANGE_FIELD_STATUS, ...entry })).toBe("Status: open → lost");
+  const log = await listChangeLog(h.db, "deal", dealId, new AbortController().signal);
+  expect(log.filter((e) => e.field === CHANGE_FIELD_STATUS)).toEqual([]);
 });
 
 it("markWon logs the plain status string", async () => {
