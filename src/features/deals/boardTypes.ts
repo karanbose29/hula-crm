@@ -25,4 +25,5 @@ export interface BoardProps {
   serverNow: Date;
   canManagePipelines?: boolean;
   lostReasonOptions?: Array<{ id: string; name: string }>;
+  stepTypeId?: string | null;
 }

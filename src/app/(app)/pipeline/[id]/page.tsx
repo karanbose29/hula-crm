@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { STRINGS } from "@/constants/strings";
 import { db } from "@/db/client";
+import { listTypes } from "@/features/activities/typesRepo";
 import { Board } from "@/features/deals/Board";
 import { boardViewDefinition } from "@/features/deals/boardView";
 import { resolveInitialBoardView } from "@/features/deals/initialBoardView";
+import { pickStepType } from "@/features/deals/nextStepGroups";
 import { rowToView } from "@/features/deals/savedFilterView";
 import { getPreferencesForActor } from "@/features/identity/preferencesForActor";
 import { entityTitle } from "@/features/navigation/pageTitle";
@@ -66,6 +68,7 @@ export default async function PipelineBoardPage({
       prefsPromise,
       viewPromise,
       listLostReasons(db, AbortSignal.timeout(8000)),
+      listTypes(db, { activeOnly: true }, AbortSignal.timeout(8000)),
     ]);
   });
   void boardData.catch(() => {});
@@ -78,7 +81,7 @@ export default async function PipelineBoardPage({
 
   const pipeline = resolveVisiblePipeline(pipelines, id);
 
-  const [board, baseCurrency, prefs, initialView, lostReasons] = await boardData;
+  const [board, baseCurrency, prefs, initialView, lostReasons, activityTypes] = await boardData;
 
   return (
     <main aria-label={`Board ${pipeline.name}`} className="h-full">
@@ -104,6 +107,7 @@ export default async function PipelineBoardPage({
         initialView={initialView}
         canManagePipelines={canManagePipelines(actor)}
         lostReasonOptions={lostReasons.map((r) => ({ id: r.id, name: r.name }))}
+        stepTypeId={pickStepType(activityTypes)}
       />
     </main>
   );
