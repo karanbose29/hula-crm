@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { BOARD_EVENT, dealChannel } from "@/constants/boardChannels";
 import { AppError, ERROR_IDS } from "@/constants/errorIds";
 import { deals } from "@/db/schema/deals";
+import { hasUsableLostReason } from "@/features/deal-workspace/lostReasonRule";
 import { enqueueDealSearchRefresh } from "@/features/intercom/dealSearch/enqueue";
 import { syncEntityLabelNames } from "@/features/labels/labelsRepo.entities";
 import type { PermSetUser } from "@/features/permissions/effective";
@@ -90,6 +91,14 @@ export async function updateDeal(
   const editable = await loadEditableDeal(db, session, input.dealId, signal);
   if (editable.ok === false) return editable;
   const before = editable.value.deal;
+  const closingAsLost = input.status === "lost" && before.status !== "lost";
+  if (closingAsLost && !hasUsableLostReason(null, input.lostReason ?? null)) {
+    return err(
+      new AppError(ERROR_IDS.DEAL_LOST_REASON_MISSING, "A lost reason is required", {
+        dealId: input.dealId,
+      }),
+    );
+  }
 
   const patch = buildPatch(input, new Date());
   if (input.customFields !== undefined) {

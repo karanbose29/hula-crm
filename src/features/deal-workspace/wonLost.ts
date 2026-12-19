@@ -12,6 +12,7 @@ import type { PermSetUser } from "@/features/permissions/effective";
 import { publishBoardEvent } from "@/server/realtime/events";
 import { err, ok, type Result } from "@/types/result";
 import type { markLostInput } from "./dealCloseSchemas";
+import { hasUsableLostReason } from "./lostReasonRule";
 import { lostStatusValue } from "./lostStatusValue";
 
 export async function markWon(
@@ -170,6 +171,11 @@ export async function markLost(
       reasonName = reason.name;
     }
     if (oldStatus === "lost") return ok(editable.value.deal);
+    if (!hasUsableLostReason(reasonName, input.lostReason)) {
+      return err(
+        new AppError(ERROR_IDS.DEAL_LOST_REASON_MISSING, "A lost reason is required", { dealId }),
+      );
+    }
 
     const [row] = await tx
       .update(deals)

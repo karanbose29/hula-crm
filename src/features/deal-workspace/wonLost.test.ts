@@ -160,13 +160,13 @@ it("markLost accepts a free-text reason when no predefined reason is given", asy
   expect(r.value.lostReasonId).toBeNull();
 });
 
-it("markLost succeeds with no reason at all", async () => {
+async function seedOpenDeal(title: string) {
   const user = await seedUser(h.db);
   const pipe = await seedPipelineWithStages(h.db, ["Qualified"]);
   const [deal] = await h.db
     .insert(deals)
     .values({
-      title: "Test Deal Lost No Reason",
+      title,
       pipelineId: pipe.pipeline.id,
       stageId: pipe.stages[0]!.id,
       ownerId: user.id,
@@ -174,16 +174,46 @@ it("markLost succeeds with no reason at all", async () => {
     })
     .returning();
   if (deal === undefined) throw new Error("deal insert returned undefined");
+  return { deal, actor: makeActor(user.id) };
+}
 
-  const actor = makeActor(user.id);
+it("markLost refuses to close a deal with no reason and leaves it open", async () => {
+  const { deal, actor } = await seedOpenDeal("Test Deal Lost No Reason");
   const signal = new AbortController().signal;
 
   const r = await markLost(h.db, actor, deal.id, { lostReasonId: null, lostReason: null }, signal);
-  expect(r.ok).toBe(true);
-  if (!r.ok) return;
-  expect(r.value.status).toBe("lost");
-  expect(r.value.lostReasonId).toBeNull();
-  expect(r.value.lostReason).toBeNull();
+  expect(r.ok).toBe(false);
+  if (r.ok) return;
+  expect(r.error.id).toBe(ERROR_IDS.DEAL_LOST_REASON_MISSING);
+  const [after] = await h.db.select().from(deals).where(eq(deals.id, deal.id));
+  expect(after?.status).toBe("open");
+});
+
+it("markLost refuses the Other reason without a description", async () => {
+  const { deal, actor } = await seedOpenDeal("Test Deal Lost Other");
+  const signal = new AbortController().signal;
+  const [other] = await h.db.insert(lostReasons).values({ name: "Other", order: 999 }).returning();
+  const otherId = other?.id ?? "";
+
+  const bare = await markLost(
+    h.db,
+    actor,
+    deal.id,
+    { lostReasonId: otherId, lostReason: null },
+    signal,
+  );
+  expect(bare.ok).toBe(false);
+  if (bare.ok) return;
+  expect(bare.error.id).toBe(ERROR_IDS.DEAL_LOST_REASON_MISSING);
+
+  const described = await markLost(
+    h.db,
+    actor,
+    deal.id,
+    { lostReasonId: otherId, lostReason: "Buyer closed the brand" },
+    signal,
+  );
+  expect(described.ok).toBe(true);
 });
 
 it("markWon: a non-owner follower receives a deal_won notification", async () => {

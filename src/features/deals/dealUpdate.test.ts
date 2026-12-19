@@ -150,7 +150,7 @@ describe("updateDeal: won/lost transitions", () => {
     });
   });
 
-  it("status=lost without a reason succeeds with a null reason", async () => {
+  it("status=lost without a reason is refused", async () => {
     await withTestDb(async (db) => {
       const { u, deal } = await setupDeal(db);
       const r = await updateDeal(
@@ -163,15 +163,13 @@ describe("updateDeal: won/lost transitions", () => {
         },
         new AbortController().signal,
       );
-      expect(r.ok).toBe(true);
-      if (r.ok === false) return;
-      expect(r.value.status).toBe("lost");
-      expect(r.value.lostTime).not.toBeNull();
-      expect(r.value.lostReason).toBeNull();
+      expect(r.ok).toBe(false);
+      if (r.ok === true) return;
+      expect(r.error.id).toBe("E_DEAL_023");
     });
   });
 
-  it("status=lost with a whitespace-only reason succeeds with a null reason", async () => {
+  it("status=lost with a whitespace-only reason is refused", async () => {
     await withTestDb(async (db) => {
       const { u, deal } = await setupDeal(db);
       const r = await updateDeal(
@@ -185,11 +183,9 @@ describe("updateDeal: won/lost transitions", () => {
         },
         new AbortController().signal,
       );
-      expect(r.ok).toBe(true);
-      if (r.ok === false) return;
-      expect(r.value.status).toBe("lost");
-      expect(r.value.lostTime).not.toBeNull();
-      expect(r.value.lostReason).toBeNull();
+      expect(r.ok).toBe(false);
+      if (r.ok === true) return;
+      expect(r.error.id).toBe("E_DEAL_023");
     });
   });
 
