@@ -123,7 +123,9 @@ export function PhoneNextSteps(props: PhoneNextStepsProps): React.ReactNode {
 
   return (
     <div className="flex flex-col gap-4 p-3">
-      <h1 className="text-display font-semibold leading-tight text-foreground">{PHONE_STEPS_COPY.title}</h1>
+      <h1 className="text-display font-semibold leading-tight text-foreground">
+        {PHONE_STEPS_COPY.title}
+      </h1>
       {sections.length === 0 && (
         <p className="text-sm text-muted-foreground">{PHONE_STEPS_COPY.empty}</p>
       )}
